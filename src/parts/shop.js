@@ -1,6 +1,6 @@
 const UPG=[
   {k:'start',n:'Bigger army',d:'+5 troops in your first tower',max:5,c:40},
-  {k:'prod',n:'Faster barracks',d:'Your towers train 10% faster',max:5,c:70},
+  {k:'prod',n:'Rapid orders',d:'Your towers send troops 8% faster',max:5,c:70},
   {k:'speed',n:'Swift boots',d:'Your troops march 12% faster',max:4,c:55},
   {k:'recruit',n:'Warm welcome',d:'Captured towers start with +2 troops',max:4,c:60},
 ];

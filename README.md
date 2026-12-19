@@ -11,7 +11,10 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 - **40 hand-made levels** in four Zambian regions on a **world map**: Lusaka Plains, Copperbelt Mines, Victoria Falls and Luangwa Valley, then the endless **Frontier**.
 - **Smarter rivals** that route through gates and around walls, gang up on your weakest tower, and use **Boost** (from Victoria Falls) and **Shield** (from Luangwa Valley).
 - **Walls** block paths, but towers at **MAX** can send troops straight through them.
-- **Sniper towers**, **speed pads** and **sliding gates**.
+- **Troop battles**: troops of different colours fight when they meet. Soldiers have 1 HP, knights 3, trucks 8.
+- Towers **don't grow on their own**: they grow only from troops they receive.
+- **Tower types**: normal, Fort (half damage), Barracks (sends faster), **Armory** (armoured knights, 3x stronger), **Garage** (machine-gun trucks that shoot enemy troops), Sniper and Turret.
+- **Speed pads** and **sliding gates**.
 - A **bonus goal** on most levels: complete it for a gold medal and 25 coins.
 - **Survival mode**: endless waves with a high score.
 - **Home screen** with World map, Upgrades, Stats, How to play, Survival and Settings.

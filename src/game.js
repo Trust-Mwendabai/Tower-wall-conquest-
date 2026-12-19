@@ -3,11 +3,16 @@ const $=id=>document.getElementById(id);
 const wrap=$('w'),fxc=$('fx'),g=fxc.getContext('2d'),toastEl=$('toast');
 const COL=['#a3a8b3','#3b82f6','#ef4444','#f5b301'],DK=['#5f6570','#1e40af','#991b1b','#a16207'],LT=['#d4d7dd','#93c5fd','#fca5a5','#fde68a'];
 const TC=[0xd8d3cb,0x1458f0,0xe51e1e,0xf5a300];
+const UT={s:{hp:1,pw:1,dmg:1,val:1,sp:1,sz:.11},k:{hp:3,pw:3,dmg:3,val:3,sp:.75,sz:.15},t:{hp:8,pw:2,dmg:6,val:5,sp:.6,sz:.28}};
+const uty=t=>t.kind==='arm'?'k':t.kind==='gar'?'t':'s';
+const sendIv=t=>(t.kind==='gar'?4.2:t.kind==='arm'?SEND[lv(t)]*2.2:SEND[lv(t)]*(t.kind==='barr'?.55:1))*(t.o===1?.92**S.up.prod:1);
 const BW=10,BD=16,RANGE=2.7,SNIPR=3.4,SPEED=2.1,MAXC=50,SEND=[.6,.46,.36];
 let W=0,H=0;
 
 /* ---------------- sound ---------------- */
 {{SOUND}}
+SFX.clash=()=>{const n=performance.now();if(n-(SFX._c||0)<70)return;SFX._c=n;noise(.06,.12,1800);tone(300+Math.random()*200,.05,'square',.03)};
+SFX.mg=()=>{const n=performance.now();if(n-(SFX._m||0)<60)return;SFX._m=n;noise(.04,.1,2600)};
 SFX.gate=()=>{const n=performance.now();if(n-lastGate<90)return;lastGate=n;tone(880+Math.random()*120,.06,'sine',.05)};
 let lastGate=0;
 
@@ -230,6 +235,8 @@ function makeTower(t){
   A(top,TG.band,M.gold,0,.02,0).scale.setScalar(1.2);
   let sbar=null,sring=null;if(t.kind==='snip'){sbar=new THREE.Group();sbar.position.y=.62;top.add(sbar);A(sbar,G.barrel,M.metal).scale.set(.9,.6,.6);sring=new THREE.MeshBasicMaterial({transparent:true,opacity:.35,depthWrite:false});const rg=new THREE.Mesh(new THREE.RingGeometry(SNIPR/1.22-.06,SNIPR/1.22,72).rotateX(-Math.PI/2),sring);rg.position.y=.03;gp.add(rg)}
   if(t.kind==='fort'){body.scale.set(1.15,1,1.15);A(top,TG.plinth2,rm,0,.08,0).scale.set(.95,1.2,.95);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;A(top,TG.mer,rm,Math.cos(a)*.6,.26,Math.sin(a)*.6).rotation.y=-a}A(top,TG.roof,rm,0,.14,0).scale.set(.55,.7,.55)}
+  else if(t.kind==='arm'){A(top,new THREE.ConeGeometry(.62,.75,4),rm,0,.4,0).rotation.y=Math.PI/4;const sh=A(gp,new THREE.BoxGeometry(.34,.42,.06),M.gold,0,0,.56);sh.userData.arm=1;t.armShield=sh}
+  else if(t.kind==='gar'){body.scale.set(1.3,1,1.3);A(top,new THREE.BoxGeometry(1.2,.12,1.2),rm,0,.06,0);A(top,new THREE.CylinderGeometry(.16,.2,.18,16),M.metal,0,.2,0);A(top,new THREE.CylinderGeometry(.04,.05,.6,10).rotateZ(Math.PI/2),M.metal,.3,.25,0);A(gp,new THREE.BoxGeometry(.6,.5,.08),M.metal,0,.55,.67)}
   else if(t.kind==='barr'){A(top,G.dome,rm,0,.02,0).scale.set(1.15,1.1,1.15);const w2=A(top,TG.winBand,wm,0,.2,0);w2.scale.set(1.12,.6,1.12)}
   else A(top,TG.roof,rm,0,.02,0);
   A(top,TG.finial,M.gold,0,.98,0);
@@ -245,8 +252,9 @@ function syncTower(t){
     if(v.gm){v.gm.color.copy(gl);v.gm.emissive.copy(new THREE.Color(t.o?TC[t.o]:0x9aa3b0));v.gem.visible=true}}
   if(t.type==='turret'){if(t.ang!==undefined){let d=-t.ang-v.bar.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));v.bar.rotation.y+=d*.3}}
   else{
-    const k=lv(t),h=[.95,1.3,1.68][k];v.h+=(h-v.h)*.12;
+    const k=lv(t),h=(t.kind==='gar'?.55:1)*[.95,1.3,1.68][k];v.h+=(h-v.h)*.12;
     v.body.scale.y=v.h;v.top.position.y=.3+v.h;
+    if(t.armShield)t.armShield.position.y=.3+v.h*.45;
     v.b1.position.y=.3+v.h*.3;v.b2.position.y=.3+v.h*.8;v.b2.visible=k>=1;v.wb.position.y=.3+v.h*.57;
     if(v.sbar&&t.ang!==undefined){let d=-t.ang-v.sbar.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));v.sbar.rotation.y+=d*.3}
     if(!RM){v.gem.rotation.y=time*1.6+v.seed;v.gem.position.y=1.3+Math.sin(time*2.4+v.seed)*.06}
@@ -308,7 +316,13 @@ const troopM=new THREE.InstancedMesh(new THREE.SphereGeometry(.078,12,8,0,Math.P
 troopB.castShadow=troopH.castShadow=true;troopB.frustumCulled=troopH.frustumCulled=false;
 {const c=new THREE.Color(1,1,1);for(let i=0;i<MAXU;i++){troopB.setColorAt(i,c);troopM.setColorAt(i,c)}}
 scene.add(troopB,troopH);
-const dmy=new THREE.Object3D(),tcol=TC.map(c=>new THREE.Color(c)),ICE=new THREE.Color(0xbff0ff);
+const MAXK=400,MAXT=150;
+const kB=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.1,.17,4,10),std({roughness:.4,metalness:.5}),MAXK),kH=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,14,10),std({color:0xc9ced6,roughness:.25,metalness:.9}),MAXK),kS=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.24,.18).translate(.0,0,0),std({color:0xf0b232,roughness:.3,metalness:.8}),MAXK);
+const tBd=new THREE.InstancedMesh(new THREE.BoxGeometry(.5,.18,.3),std({roughness:.45,metalness:.3}),MAXT),tCb=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,.17,.27),std({color:0x1d2633,roughness:.15,metalness:.6}),MAXT),
+  tWh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.075,.075,.06,14).rotateX(Math.PI/2),std({color:0x16161a,roughness:.8}),MAXT*4),tGn=new THREE.InstancedMesh(new THREE.CylinderGeometry(.025,.03,.36,8).rotateZ(Math.PI/2).translate(.16,0,0),std({color:0x2d2d33,metalness:.9,roughness:.3}),MAXT),tGb=new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.09,.08,12),std({color:0x3a3f47,metalness:.8,roughness:.3}),MAXT);
+for(const m of[kB,kH,kS,tBd,tCb,tWh,tGn,tGb]){m.castShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)}
+{const c=new THREE.Color(1,1,1);for(let i=0;i<MAXK;i++)kB.setColorAt(i,c);for(let i=0;i<MAXT;i++)tBd.setColorAt(i,c)}
+const dmy=new THREE.Object3D(),dm2=new THREE.Object3D(),tcol=TC.map(c=>new THREE.Color(c)),ICE=new THREE.Color(0xbff0ff);
 const bubG=new THREE.SphereGeometry(1,32,16),bubM=new THREE.MeshBasicMaterial({color:0x7dffa0,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
 
 /* projection & input helpers */
@@ -364,6 +378,7 @@ function genRandom(k,r,add){
     while(WALLS.length<nw&&tries++<800){const x=(r()-.5)*(BW-2.5),z=(r()-.2)*(BD*.45),a=(r()-.5)*1.2,l=2.6+r()*1.2,p1={x:x-Math.cos(a)*l/2,z:z-Math.sin(a)*l/2},p2={x:x+Math.cos(a)*l/2,z:z+Math.sin(a)*l/2};
       if(Math.abs(p1.x)<BW/2-.3&&Math.abs(p2.x)<BW/2-.3&&clearOf(p1,p2,1.2))WALLS.push({p1,p2})}}
   if(k>=12)T.forEach(t=>{if(t.o===0&&t.type==='tower'&&!t.kind&&r()<.15)t.kind='snip'});
+  if(k>=9)T.forEach(t=>{if(t.o===0&&t.type==='tower'&&!t.kind&&r()<.18)t.kind=k>=14&&r()<.5?'gar':'arm'});
   if(k>=13){tries=0;const ptsP=T.map(W3);while(PADS.length<(k>=25?2:1)&&tries++<400){const q={x:(r()-.5)*(BW-2),z:(r()-.5)*(BD-4)};if(ptsP.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>1.4)&&GATES.every(gt=>psd(q,gt.p1,gt.p2)>1.2))PADS.push(q)}}
   if(k>=20&&GATES.length)GATES[0].mv={a:1.1,s:.9};
 }
@@ -394,7 +409,7 @@ function build(k){
   T.forEach(makeTower);GATES.forEach(makeGate);WALLS.forEach(makeWall);PADS.forEach(makePad);
   goal=goalFor(k);
   $('lv').textContent=surv?'Survival':'Level '+k+(boss?' · Boss':'');
-  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block paths, so curve around them. Towers at MAX can break through walls',6:'Capture the turret: it shoots enemy troops that pass by',7:'New towers: Forts take half damage, Barracks train twice as fast',11:'Copperbelt Mines: rivals now gang up on your weakest tower',12:'Snipers shoot enemy troops from long range. Capture one!',21:'Victoria Falls: cross the river through the gates. Rivals can Boost',22:'Speed pads make troops march faster',31:'Luangwa Valley: rivals can raise Shields',33:'Some gates slide back and forth. Time your paths!',41:'Frontier: endless random battles'};
+  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block paths, so curve around them. Towers at MAX can break through walls',6:'Capture the turret: it shoots enemy troops that pass by',7:'New towers: Forts take half damage, Barracks send troops faster',11:'Copperbelt Mines: rivals now gang up on your weakest tower',9:'Armories send armoured knights: 3x stronger than soldiers',14:'Garages build machine-gun trucks that shoot enemy troops',12:'Snipers shoot enemy troops from long range. Capture one!',21:'Victoria Falls: cross the river through the gates. Rivals can Boost',22:'Speed pads make troops march faster',31:'Luangwa Valley: rivals can raise Shields',33:'Some gates slide back and forth. Time your paths!',41:'Frontier: endless random battles'};
   tip=surv?'Survival: hold out against endless waves!':(tips[k]||(boss?'Boss level! Double coins if you win':''));if(goal&&!surv)tip=(tip?tip+'. ':'')+'Bonus goal: '+goal.txt;
   if(!surv)S.max=Math.max(S.max||1,k);
   state='play';$('ov').classList.remove('on');
@@ -427,31 +442,36 @@ function update(dt){
   for(const gt of GATES)if(gt.mv){if(!gt.mv.p1){gt.mv.p1=gt.p1;gt.mv.p2=gt.p2}const dx=gt.mv.p2.x-gt.mv.p1.x,dz=gt.mv.p2.z-gt.mv.p1.z,l=Math.hypot(dx,dz),o=Math.sin(playT*gt.mv.s)*gt.mv.a;gt.p1={x:gt.mv.p1.x+dx/l*o,z:gt.mv.p1.z+dz/l*o};gt.p2={x:gt.mv.p2.x+dx/l*o,z:gt.mv.p2.z+dz/l*o};if(gt.v){gt.v.gp.position.set(gt.v.c.x+dx/l*o,0,gt.v.c.z+dz/l*o)}}
   if(mode==='surv'){waveT-=dt;if(waveT<=0||(playT>3&&!T.some(t=>t.o>1)&&!U.some(u=>u.o>1)))nextWave()}S.st.time+=dt;tickAb(dt);
   for(const t of T){
-    if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)]*(t.o===1?.9**S.up.prod:1)*(t.kind==='barr'?.55:t.kind==='fort'?1.2:1);while(t.acc>=iv){t.acc-=iv;if(t.c<MAXC)t.c++}}
   }
   T.forEach((t,i)=>{let o=outs(i);while(o.length>maxL(t)){const x=o.shift();L=L.filter(l=>l!==x)}});
-  for(const l of L){const s=T[l.a];l.s+=dt;if(l.s>=SEND[lv(s)]){l.s=0;if(s.o===1){S.st.sent++;lc.sent++}U.push({a:l.a,b:l.b,o:s.o,p:l.path,d:0})}}
+  for(const l of L){const s=T[l.a];l.s+=dt;if(l.s>=sendIv(s)){l.s=0;const ty=uty(s);if(s.o===1){S.st.sent++;lc.sent++}U.push({a:l.a,b:l.b,o:s.o,p:l.path,d:0,ty,hp:UT[ty].hp})}}
   const born=[];
-  for(const u of U){if(u.dead)continue;if(ab.freeze.t>0&&u.o!==1)continue;u.d+=SPEED*(u.o===1?(1+.12*S.up.speed)*(ab.boost.t>0?2:1):(eab[u.o]&&eab[u.o].boost.t>0?2:1))*(u.x!==undefined&&PADS.some(p=>Math.abs(u.x-p.x)<.8&&Math.abs(u.z-p.z)<.8&&Math.hypot(u.x-p.x,u.z-p.z)<.8)?1.8:1)*dt}
+  for(const u of U){if(u.dead)continue;if(ab.freeze.t>0&&u.o!==1)continue;u.d+=SPEED*UT[u.ty||'s'].sp*(u.o===1?(1+.12*S.up.speed)*(ab.boost.t>0?2:1):(eab[u.o]&&eab[u.o].boost.t>0?2:1))*(u.x!==undefined&&PADS.some(p=>Math.abs(u.x-p.x)<.8&&Math.abs(u.z-p.z)<.8&&Math.hypot(u.x-p.x,u.z-p.z)<.8)?1.8:1)*dt}
   const grid=new Map();
   for(const u of U){if(u.dead)continue;const q=at(u.p,u.d);
     if(u.x!==undefined&&u.d>.3)for(let gi=0;gi<GATES.length;gi++){if((u.gm|0)&(1<<gi))continue;const gt=GATES[gi];
       if(segX({x:u.x,z:u.z},q,gt.p1,gt.p2)!==null||psd(q,gt.p1,gt.p2)<.28){u.gm=(u.gm|0)|(1<<gi);gt.flash=.3;if(u.o===1){SFX.gate();S.st.mult+=gt.f-1;lc.mult+=gt.f-1}
-        for(let k=1;k<gt.f;k++)born.push({a:u.a,b:u.b,o:u.o,p:u.p,d:u.d-k*.17,gm:u.gm})}}
+        for(let k=1;k<gt.f;k++)born.push({a:u.a,b:u.b,o:u.o,p:u.p,d:u.d-k*(u.ty==='t'?.45:.17),gm:u.gm,ty:u.ty,hp:UT[u.ty||'s'].hp})}}
     u.x=q.x;u.z=q.z;u.ang=q.ang;const k=((q.x+30)/.4|0)*1000+((q.z+30)/.4|0);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(u);u.k=k}
   for(const b of born)U.push(b);
   for(const u of U){if(u.dead||u.d<.5||u.k===undefined)continue;
     for(let dx=-1;dx<=1&&!u.dead;dx++)for(let dz=-1;dz<=1&&!u.dead;dz++){const c=grid.get(u.k+dx*1000+dz);if(!c)continue;
-      for(const v of c)if(!v.dead&&v.o!==u.o&&v.d>=.5&&Math.hypot(v.x-u.x,v.z-u.z)<.2){u.dead=v.dead=1;const p=proj(u.x,.2,u.z);burst(p.x,p.y,'#fff',2,60);break}}}
+      for(const v of c){if(v.dead||v.o===u.o||v.d<.5||(u.hc>0&&v.hc>0))continue;const a=UT[u.ty||'s'],b=UT[v.ty||'s'];if(Math.hypot(v.x-u.x,v.z-u.z)>=a.sz+b.sz)continue;
+        u.hp=(u.hp??a.hp)-b.pw;v.hp=(v.hp??b.hp)-a.pw;u.hc=v.hc=.3;if(u.hp<=0)u.dead=1;if(v.hp<=0)v.dead=1;
+        const p=proj((u.x+v.x)/2,.3,(u.z+v.z)/2);burst(p.x,p.y,'#fff',3,70);burst(p.x,p.y,'#ffcf6a',3,90);SFX.clash();if(u.dead)break}}}
+  for(const u of U)if(u.hc>0)u.hc-=dt;
+  for(const u of U){if(u.dead||u.ty!=='t'||u.x===undefined||u.d<.6)continue;u.gc=(u.gc||0)-dt;if(u.gc>0)continue;
+    let best=null,bd=1.4;for(const v of U){if(v.dead||v.o===u.o||v.x===undefined)continue;const d=Math.hypot(v.x-u.x,v.z-u.z);if(d<bd){bd=d;best=v}}
+    if(best){u.gc=.45;u.gang=Math.atan2(best.z-u.z,best.x-u.x);best.hp=(best.hp??UT[best.ty||'s'].hp)-1;if(best.hp<=0)best.dead=1;const a=proj(u.x,.55,u.z),q=proj(best.x,.25,best.z);shots.push({x1:a.x,y1:a.y,x2:q.x,y2:q.y,t:.1});SFX.mg()}}
   for(const t of T){const sn=t.kind==='snip';if(!(t.o&&(t.type==='turret'||sn)))continue;t.cd-=dt;if(t.cd>0)continue;
     const w=W3(t);let best=null,bd=sn?SNIPR:RANGE;for(const u of U){if(u.dead||u.o===t.o||u.x===undefined)continue;const d=Math.hypot(u.x-w.x,u.z-w.z);if(d<bd){bd=d;best=u}}
     if(best){t.ang=Math.atan2(best.z-w.z,best.x-w.x);const tip=sn?PT(t):proj(w.x+Math.cos(t.ang)*.95,.98,w.z+Math.sin(t.ang)*.95),q=proj(best.x,.2,best.z);
-      shots.push({x1:tip.x,y1:tip.y,x2:q.x,y2:q.y,t:.15});burst(q.x,q.y,COL[best.o],5,90);best.dead=1;t.cd=sn?1:.35;SFX.shot()}}
+      shots.push({x1:tip.x,y1:tip.y,x2:q.x,y2:q.y,t:.15});burst(q.x,q.y,COL[best.o],5,90);best.hp=(best.hp??UT[best.ty||'s'].hp)-(sn?2:1);if(best.hp<=0)best.dead=1;t.cd=sn?1:.35;SFX.shot()}}
   const fwd=[];
   for(const u of U){if(u.dead||u.d<u.p.len)continue;u.dead=1;const t=T[u.b];
-    if(t.o===u.o){const o=outs(u.b);if(o.length){const l=o[(t.rr=(t.rr||0)+1)%o.length];fwd.push({a:l.a,b:l.b,o:u.o,p:l.path,d:0})}else if(t.c<MAXC)t.c++}
+    if(t.o===u.o){const o=outs(u.b);if(o.length){const l=o[(t.rr=(t.rr||0)+1)%o.length];fwd.push({a:l.a,b:l.b,o:u.o,p:l.path,d:0,ty:u.ty,hp:UT[u.ty||'s'].hp})}else t.c=Math.min(MAXC,t.c+UT[u.ty||'s'].val)}
     else if((t.o===1&&ab.shield.t>0)||(t.o>1&&eab[t.o]&&eab[t.o].shield.t>0)){if(Math.random()<.4){const p=PH(t);burst(p.x,p.y,'#9dffb0',2,60)}}
-    else{if(u.o===1||t.o===1)SFX.hit();if(Math.random()<.5){const p=PH(t);burst(p.x,p.y,COL[u.o],2,80)}if(!(t.kind==='fort'&&(t.hf=!t.hf))){t.c--;if(t.c<0)capture(u.b,u.o)}}}
+    else{if(u.o===1||t.o===1)SFX.hit();if(Math.random()<.5){const p=PH(t);burst(p.x,p.y,COL[u.o],2,80)}const dm=UT[u.ty||'s'].dmg*(t.kind==='fort'?.5:1);t.c=Math.round((t.c-dm)*2)/2;if(u.ty==='t'){shake=Math.max(shake,3);const p=PH(t);burst(p.x,p.y,'#ffb347',10,140)}if(t.c<0)capture(u.b,u.o)}}
   U=U.filter(u=>!u.dead).concat(fwd);
   if(U.length>MAXU)U.length=MAXU;
   for(const s of shots)s.t-=dt;shots=shots.filter(s=>s.t>0);
@@ -484,14 +504,14 @@ function ai(o){
     if(out.length&&s.c<3&&inc>0&&!smart){L=L.filter(l=>l.a!==i);continue}
     for(const l of out)if(T[l.b].o!==o&&T[l.b].c>s.c+12&&l.b!==focus)l.x=1;
     L=L.filter(l=>!l.x);
-    if(outs(i).length>=maxL(s)||s.c<(hard<4?10:6)||Math.random()<Math.max(.12,.65-hard*.015))continue;
+    if(outs(i).length>=maxL(s)||s.c<1||Math.random()<Math.max(.12,.65-hard*.015))continue;
     let best=-1,bs=1e9,br=null;
     for(let j=0;j<T.length;j++){
       if(j===i||L.some(l=>l.a===i&&l.b===j))continue;
       const t=T[j],rt=aiRoute(s,i,j,smart);if(!rt)continue;
       let sc=rt.len/2-rt.b;
       if(t.o===o){const th=U.filter(u=>u.b===j&&u.o!==o).length;if(th<t.c+2)continue;sc-=5}
-      else{const ec=t.kind==='fort'?t.c*2:t.c;if(ec>s.c+3&&j!==focus)continue;sc+=ec*.5;if(t.o===0)sc-=1;if(t.type==='turret'||t.kind==='snip')sc-=1.5;if(j===focus)sc-=3}
+      else{const ec=t.kind==='fort'?t.c*2:t.c,pw=s.kind==='arm'?3:s.kind==='gar'?4:1;if(ec>s.c*pw+15&&j!==focus)continue;sc+=ec*.4/pw;if(t.o===0)sc-=1;if(t.type==='turret'||t.kind==='snip')sc-=1.5;if(j===focus)sc-=3}
       if(sc<bs){bs=sc;best=j;br=rt}
     }
     if(best>=0)link(i,best,o,br.pts);
@@ -549,7 +569,9 @@ function badge(x,y,txt,o,r){
   g.fillStyle=DK[o];rr(x-tw/2,y-h/2,tw,h,h/2);g.fill();g.strokeStyle=LT[o]+'aa';g.lineWidth=1.5;g.stroke();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+1);
 }
-function kindIcon(x,y,k,r){const s=r*.34;g.fillStyle=k==='fort'?'#6b4f2a':k==='snip'?'#7f1d1d':'#14532d';g.beginPath();g.arc(x,y,s+3,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.beginPath();
+function kindIcon(x,y,k,r){const s=r*.34;g.fillStyle=k==='fort'?'#6b4f2a':k==='snip'?'#7f1d1d':k==='arm'?'#4338ca':k==='gar'?'#334155':'#14532d';g.beginPath();g.arc(x,y,s+3,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.beginPath();
+  if(k==='arm'){g.moveTo(x-s*.1,y+s*.6);g.lineTo(x-s*.1,y-s*.85);g.lineTo(x,y-s*1);g.lineTo(x+s*.1,y-s*.85);g.lineTo(x+s*.1,y+s*.6);g.closePath();g.fill();g.fillRect(x-s*.5,y+s*.2,s,s*.16);g.fillRect(x-s*.08,y+s*.36,s*.16,s*.5);return}
+  if(k==='gar'){g.rect(x-s*.8,y-s*.3,s*1.0,s*.6);g.rect(x+s*.2,y-s*.05,s*.55,s*.35);g.fill();g.beginPath();g.arc(x-s*.45,y+s*.4,s*.2,0,7);g.arc(x+s*.45,y+s*.4,s*.2,0,7);g.fill();g.fillRect(x-s*.5,y-s*.55,s*.8,s*.12);return}
   if(k==='snip'){g.closePath();g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,s*.55,0,7);g.moveTo(x-s*.9,y);g.lineTo(x+s*.9,y);g.moveTo(x,y-s*.9);g.lineTo(x,y+s*.9);g.stroke();return}
   if(k==='fort'){g.moveTo(x,y-s*.8);g.lineTo(x+s*.7,y-s*.5);g.lineTo(x+s*.6,y+s*.2);g.lineTo(x,y+s*.85);g.lineTo(x-s*.6,y+s*.2);g.lineTo(x-s*.7,y-s*.5)}
   else{g.moveTo(x+s*.15,y-s*.85);g.lineTo(x-s*.5,y+s*.1);g.lineTo(x,y+s*.1);g.lineTo(x-s*.15,y+s*.85);g.lineTo(x+s*.5,y-s*.1);g.lineTo(x,y-s*.1)}g.closePath();g.fill()}
@@ -562,12 +584,23 @@ function sync(dt){
   roads=roads.filter(m=>{const l=m.userData.l;if(L.includes(l)&&l.mesh===m){m.userData.rm.map.offset.x-=dt*1.4;return true}killMesh(m);return false});
   for(const p of PADS)if(p.v)p.v.m.opacity=.28+Math.sin(time*4)*.08;
   for(const gt of GATES){gt.flash=Math.max(0,(gt.flash||0)-dt);gt.v.pm.opacity=.28+gt.flash*1.6+Math.sin(time*3)*.05;gt.v.gem.rotation.y+=dt*1.5;gt.v.gem.position.y=1.62+Math.sin(time*2.5)*.06}
-  const n=Math.min(U.length,MAXU);
-  for(let i=0;i<n;i++){const u=U[i];if(u.x===undefined){const q=at(u.p,u.d);u.x=q.x;u.z=q.z;u.ang=q.ang}
-    const bob=RM?0:Math.abs(Math.sin(time*14+u.d*9))*.045,vis=u.d>.55&&u.d<u.p.len-.5?1:.001;
-    dmy.position.set(u.x,.25+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.7);dmy.updateMatrix();troopB.setMatrixAt(i,dmy.matrix);troopB.setColorAt(i,ab.freeze.t>0&&u.o!==1?ICE:tcol[u.o]);
-    dmy.position.y=.56+bob;dmy.updateMatrix();troopH.setMatrixAt(i,dmy.matrix);dmy.position.y=.585+bob;dmy.updateMatrix();troopM.setMatrixAt(i,dmy.matrix);troopM.setColorAt(i,tcol[u.o])}
-  troopB.count=troopH.count=troopM.count=n;troopB.instanceMatrix.needsUpdate=troopH.instanceMatrix.needsUpdate=troopM.instanceMatrix.needsUpdate=true;if(troopM.instanceColor)troopM.instanceColor.needsUpdate=true;if(troopB.instanceColor)troopB.instanceColor.needsUpdate=true;
+  let n=0,nk=0,nt=0;
+  for(const u of U){if(u.x===undefined){const q=at(u.p,u.d);u.x=q.x;u.z=q.z;u.ang=q.ang}
+    const vis=u.d>.55&&u.d<u.p.len-.5?1:.001,col=ab.freeze.t>0&&u.o!==1?ICE:tcol[u.o],ty=u.ty||'s';
+    if(ty==='s'&&n<MAXU){const bob=RM?0:Math.abs(Math.sin(time*14+u.d*9))*.045;
+      dmy.position.set(u.x,.25+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.7);dmy.updateMatrix();troopB.setMatrixAt(n,dmy.matrix);troopB.setColorAt(n,col);
+      dmy.position.y=.56+bob;dmy.updateMatrix();troopH.setMatrixAt(n,dmy.matrix);dmy.position.y=.585+bob;dmy.updateMatrix();troopM.setMatrixAt(n,dmy.matrix);troopM.setColorAt(n,tcol[u.o]);n++}
+    else if(ty==='k'&&nk<MAXK){const bob=RM?0:Math.abs(Math.sin(time*9+u.d*7))*.05;
+      dmy.position.set(u.x,.36+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.5);dmy.updateMatrix();kB.setMatrixAt(nk,dmy.matrix);kB.setColorAt(nk,col);
+      dmy.position.y=.78+bob;dmy.updateMatrix();kH.setMatrixAt(nk,dmy.matrix);
+      dm2.position.set(u.x+Math.cos(u.ang)*.17-Math.sin(u.ang)*.1,.4+bob,u.z+Math.sin(u.ang)*.17+Math.cos(u.ang)*.1);dm2.rotation.set(0,-u.ang,0);dm2.scale.setScalar(vis*1.5);dm2.updateMatrix();kS.setMatrixAt(nk,dm2.matrix);nk++}
+    else if(ty==='t'&&nt<MAXT){const ca=Math.cos(u.ang),sa=Math.sin(u.ang),S1=1.4*vis,rk=RM?0:Math.sin(time*20+u.d*5)*.01;
+      const put=(m,i,dx,dy,dz,ry)=>{dmy.position.set(u.x+(dx*ca-dz*sa)*1.4,(dy+rk)*1.4,u.z+(dx*sa+dz*ca)*1.4);dmy.rotation.set(0,ry??-u.ang,0);dmy.scale.setScalar(S1);dmy.updateMatrix();m.setMatrixAt(i,dmy.matrix)};
+      put(tBd,nt,0,.17,0);tBd.setColorAt(nt,col);put(tCb,nt,.2,.3,0);
+      put(tWh,nt*4,.15,.08,.16);put(tWh,nt*4+1,.15,.08,-.16);put(tWh,nt*4+2,-.15,.08,.16);put(tWh,nt*4+3,-.15,.08,-.16);
+      put(tGb,nt,-.08,.3,0);put(tGn,nt,-.08,.32,0,-(u.gang??u.ang));nt++}}
+  troopB.count=troopH.count=troopM.count=n;kB.count=kH.count=kS.count=nk;tBd.count=tCb.count=tGn.count=tGb.count=nt;tWh.count=nt*4;
+  for(const m of[troopB,troopH,troopM,kB,kH,kS,tBd,tCb,tWh,tGn,tGb]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
   const ie=RM?0:Math.max(0,intro)**2;intro-=dt/1.3;cam.position.copy(camBase).add(camOff.set(0,7*ie,-3.5*ie));cam.lookAt(camT);if(shake>0&&!RM){cam.position.x+=(Math.random()-.5)*shake*.03;cam.position.y+=(Math.random()-.5)*shake*.03}
 }
 function draw2d(){
@@ -593,7 +626,7 @@ function draw2d(){
     if(ok){const q=PG(T[j]);g.beginPath();g.ellipse(q.x,q.y,r*1.3+Math.sin(time*8)*3,r*.6,0,0,7);g.strokeStyle=T[j].o===1?'#8fb7ff':'#ff8a8a';g.lineWidth=3;g.stroke()}
   }
   for(const s of shots){const a=s.t/.15;g.strokeStyle=`rgba(255,240,200,${a})`;g.lineWidth=4;polyline([{x:s.x1,y:s.y1},{x:s.x2,y:s.y2}]);g.fillStyle=`rgba(255,200,80,${a})`;g.beginPath();g.arc(s.x2,s.y2,7*a+2,0,7);g.fill()}
-  T.forEach((t,i)=>{const p=PT(t);badge(p.x,p.y,t.c>=MAXC?'MAX':String(t.c),t.o,r);if(t.kind)kindIcon(p.x-r*.95,p.y,t.kind,r);
+  T.forEach((t,i)=>{const p=PT(t);badge(p.x,p.y,t.c>=MAXC?'MAX':String(Math.ceil(t.c)),t.o,r);if(t.kind)kindIcon(p.x-r*.95,p.y,t.kind,r);
     if(t.o){const n=maxL(t),used=outs(i).length;for(let s=0;s<n;s++){g.beginPath();g.arc(p.x+(s-(n-1)/2)*12,p.y+r*.62,4,0,7);g.fillStyle=s<used?'#fff':'#00000088';g.fill();g.strokeStyle='#ffffffaa';g.lineWidth=1.2;g.stroke()}}
     if(msg&&msg.i===i){const q=PG(t);label(msg.txt,q.x,q.y+r*1.1,14,'#fff')}});
   for(const f of fx){
@@ -657,7 +690,7 @@ mu.addEventListener('click',()=>{muted=!muted;mu.classList.toggle('off',muted);a
 
 /* ---------------- strength bar ---------------- */
 let sbT=0;const segs=[1,2,3].map(o=>{const d=document.createElement('div');d.className='sg';d.style.background=`linear-gradient(${LT[o]},${COL[o]} 45%,${DK[o]})`;$('sbi').append(d);return d});
-function strength(){const tot=[0,0,0,0];for(const t of T)tot[t.o]+=t.c;for(const u of U)tot[u.o]++;
+function strength(){const tot=[0,0,0,0];for(const t of T)tot[t.o]+=Math.max(0,t.c);for(const u of U)tot[u.o]+=UT[u.ty||'s'].val;
   const sum=tot[1]+tot[2]+tot[3]||1;segs.forEach((d,k)=>{const v=tot[k+1],pc=Math.round(v/sum*100);d.style.display=v>0?'flex':'none';d.style.flexGrow=v;d.textContent=pc>=8?pc+'%':''})}
 
 
@@ -742,7 +775,10 @@ const HELP=[
  ['#2563eb','1','Goal','Capture every red and yellow tower. Grey towers are neutral and easy to grab.'],
  ['#22a06b','➜','Send troops','Drag from your blue tower to another tower, or tap your tower then the target. Troops attack enemy and grey towers, and reinforce your own.'],
  ['#e5484d','✂','Cut a path','Swipe across one of your paths to stop sending troops that way.'],
- ['#7c3aed','▲','Towers grow','Towers keep their troops while sending and fill up to 50 (MAX). At 10 and 25 troops they grow taller, train faster and can run more paths.'],
+ ['#7c3aed','▲','Towers grow','Towers do not grow on their own: they grow only when they receive troops from your other towers. Sending is free and never lowers a tower. At 10 and 25 troops towers grow taller, send faster and can run more paths. They fill up to 50 (MAX).'],
+ ['#e5484d','⚔','Troop battles','Troops of different colours fight when they meet. Soldiers have 1 hit point, knights 3 and trucks 8, so stronger units survive clashes.'],
+ ['#4338ca','†','Armory','Sends armoured knights: slower, but 3x stronger. Each knight does 3 damage and adds 3 troops to your own towers.'],
+ ['#334155','▣','Garage','Builds machine-gun trucks every few seconds. Trucks shoot enemy troops as they drive, take 8 hits, and do 6 damage to towers.'],
  ['#0ea5e9','⇢','Pass-through','Troops that reach your own tower are passed on along its paths, on top of what it sends.'],
  ['#06b6d4','×2','Gates','Troops that march through an x2 or x3 gate are multiplied. Gates appear from level 2.'],
  ['#f59e0b','∿','Curved paths','From level 3, draw your path with your finger to steer through gates and around walls. Redraw a path to reshape it.'],
@@ -754,7 +790,7 @@ const HELP=[
  ['#64748b','◎','Turret','From level 6, a turret shoots enemy troops in its ring. Capture it to make it fire for you.'],
  ['#0891b2','❄','Abilities','Freeze stops enemy troops, Boost doubles your troop speed, Shield protects your towers. Each recharges after use.'],
  ['#ca8a04','★','Coins and stars','Earn coins for captures, combos and wins. Win fast without losing a tower for 3 stars. Bosses every 5th level pay double.'],
- ['#6b4f2a','◆','Forts and Barracks','From level 7, Forts (shield badge) take only half damage, and Barracks (bolt badge) train troops twice as fast.'],
+ ['#6b4f2a','◆','Forts and Barracks','From level 7, Forts (shield badge) take only half damage, and Barracks (bolt badge) send troops almost twice as fast.'],
  ['#1e40af','▮','Strength bar','The bar at the top shows each colour\'s share of all troops on the map.'],
 ];
 function page(k){au();const b=$('pgb');let t='';
