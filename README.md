@@ -5,15 +5,15 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 ## How to play
 
 - **Drag** from one of your blue towers to another tower, or **tap** your tower then tap the target.
-  - Grey (neutral) or enemy tower: your troops attack it.
-  - Your own tower: your troops reinforce it.
-- **Swipe** across one of your lines to cut it.
-- Towers level up at **10** and **25** troops. Higher levels produce faster and can run more lines (dots under each tower).
-- From level 3 a second rival joins, and from level 4 a turret in the middle shoots troops in its range — capture it to make it yours.
-- Capture every enemy tower to win. Levels never end and get harder as you go.
-- Tap **♪** to mute or unmute sound.
-- Earn **coins** for captures, combos and wins. Win fast without losing a tower for **3 stars**, keep a **win streak** for bonus coins, and beat a **boss level** every 5th level for double rewards.
-- Spend coins in the **Upgrades** shop: bigger starting army, faster training, faster troops and stronger captured towers.
+  - Grey (neutral) or enemy tower: your troops attack it. Your own tower: they reinforce it.
+- **Swipe** across one of your paths to cut it.
+- **Gates (x2, x3):** troops that march through a gate are multiplied.
+- **Curved paths (from level 3):** draw your path with your finger to steer troops through gates and around **walls** (from level 5). Redraw an existing path to reshape it.
+- Towers level up at **10** and **25** troops: they train faster and can run more paths.
+- A second rival joins at level 4, and a **turret** from level 6 shoots troops near it. Capture it to make it yours.
+- Earn **coins** for captures and **combos**. Win fast without losing a tower for **3 stars**, keep a **win streak**, and beat a **boss** every 5th level for double coins.
+- Spend coins in **Upgrades**: bigger starting army, faster training, faster troops, stronger captured towers.
+- Tap **♪** to mute or unmute.
 
 ## Run it
 
@@ -22,7 +22,11 @@ Open `index.html` in a browser. To play it online, turn on GitHub Pages:
 
 ## Built with
 
-Plain HTML, Canvas 2D and the Web Audio API. No libraries, and nothing loads from the internet: the Fredoka font (SIL Open Font License) is embedded, so the game and the APK work fully offline.
+3D graphics with [three.js](https://threejs.org) r149 (MIT licence), plus Canvas 2D and the Web Audio API. Everything is embedded in `index.html`, including three.js and the Fredoka font (SIL Open Font License), so the game and the APK work fully offline.
+
+## Editing
+
+Edit the files in `src/` (`game.js` is the game, `template.html` the page), then run `python3 src/build.py` to rebuild `index.html`.
 
 ## Android app (APK)
 
