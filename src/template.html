@@ -24,13 +24,14 @@ header h1{margin:0;font-size:24px;flex:1;color:#ffd27a;text-shadow:0 2px 0 #6b3d
 #cw{display:flex;align-items:center;gap:6px;background:#3a2d26;border-radius:12px;padding:8px 12px;color:#ffd27a;box-shadow:0 3px 0 #120d0b}#cw.bump{animation:pop .3s}
 .coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#f5b301 55%,#a16207);box-shadow:0 1px 0 #6b3d10;vertical-align:-3px}
 #lv{background:linear-gradient(#4a8cff,#2563eb);box-shadow:0 3px 0 #1e3a8a;border-radius:12px;padding:8px 14px;font-weight:700;white-space:nowrap}
-#rs,#mu{background:#3a2d26;box-shadow:0 3px 0 #120d0b;color:var(--ink);padding:0 14px}
+.sp{flex:1}.hb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#hm,#rs,#mu{background:#3a2d26;box-shadow:0 3px 0 #120d0b;color:var(--ink);padding:0 14px}
 #mu.off{opacity:.45;text-decoration:line-through}
 #sb{background:var(--bar);padding:0 12px 9px}#sbi{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#3a2d26;box-shadow:inset 0 2px 4px #0008,0 0 0 2px #0006}
 .sg{flex:1 1 0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 1px #000a;transition:flex-grow .5s;overflow:hidden;white-space:nowrap;min-width:0}
-@media(max-width:430px){header{gap:6px;padding:8px 10px}header h1{font-size:18px}#lv,#cw{padding:8px 9px;font-size:14px}#rs,#mu{padding:0 11px}}
+@media(max-width:430px){header{gap:6px;padding:8px 10px}header h1{font-size:18px}#lv,#cw{padding:8px 9px;font-size:14px}#hm,#rs,#mu{padding:0 11px}}
 </style>
-<header><h1>Tower Link</h1><span id="cw"><span class="coin"></span><b id="co">0</b></span><span id="lv">Level 1</span><button id="mu" aria-label="Sound">♪</button><button id="rs" aria-label="Restart level">↻</button></header>
+<header><button id="hm" class="hb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span class="sp"></span><span id="cw"><span class="coin"></span><b id="co">0</b></span><span id="lv">Level 1</span><button id="mu" aria-label="Sound">♪</button><button id="rs" aria-label="Restart level">↻</button></header>
 <div id="sb" aria-label="Army strength by colour"><div id="sbi"></div></div>
 
 <style>
@@ -47,21 +48,79 @@ main canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #go{background:linear-gradient(#4a8cff,#2563eb);box-shadow:0 4px 0 #1e3a8a;color:#fff;font-size:18px}
 #st{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}#st i{font-style:normal;font-size:48px;line-height:1;color:#d6cbbd}#st i.on{color:#f5b301;text-shadow:0 3px 0 #a16207;animation:pop .45s cubic-bezier(.2,1.6,.4,1) backwards}
 .row{display:flex;gap:10px}.row button{flex:1}#up2{background:#e9dfd0;color:#3a2d26;box-shadow:0 4px 0 #b9ab98}
-#shop{display:none;text-align:left;margin:0 0 14px;max-height:46vh;overflow:auto}#shop.open{display:grid;gap:8px}
+#shop{display:none;margin:0 0 14px;max-height:46vh;overflow:auto}#shop.open{display:grid}
 .u{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px}.u>div{flex:1}.u b{display:block}.u small{display:block;color:#6a5d52;font-size:13px}
 .pips{display:flex;gap:4px;margin-top:5px}.pips i{width:16px;height:6px;border-radius:3px;background:#e2d8ca}.pips i.on{background:#3b82f6}
 .u button{background:linear-gradient(#ffd04d,#f5b301);color:#3a2d26;box-shadow:0 3px 0 #a16207;padding:0 12px;white-space:nowrap}.u button:disabled{opacity:.45;cursor:default}
+#menu{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:linear-gradient(#120d0bd9,#120d0b59 45%,#120d0be6);text-align:center}#menu.on{display:flex}
+#menu h2{font-size:clamp(46px,14vw,76px);margin:0;color:#ffd27a;text-shadow:0 4px 0 #6b3d10,0 12px 34px #000;line-height:1}
+.tag{color:#f8efe2;margin:-4px 0 4px;text-shadow:0 2px 8px #000}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chips>span{background:#3a2d26f0;border-radius:12px;padding:6px 12px;font-weight:700}.chips .st{color:#ffc22e}
+#play{width:min(100%,340px);min-height:66px;font-size:24px;background:linear-gradient(#4a8cff,#2563eb);box-shadow:0 6px 0 #1e3a8a,0 12px 30px #0008;color:#fff;border-radius:18px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,340px)}
+.mg button{position:relative;display:flex;align-items:center;gap:8px;justify-content:center;min-height:56px;background:#f4f1e8;color:#3a2d26;box-shadow:0 4px 0 #b9ab98}
+.mg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mset{background:#3a2d26;color:#fff;box-shadow:0 4px 0 #120d0b;grid-column:span 2}
+.mdot{position:absolute;top:8px;right:10px;width:11px;height:11px;border-radius:50%;background:#ff4d4d;display:none}.mdot.on{display:block}
+#pg{position:absolute;inset:0;z-index:7;display:none;background:#0b1210d9;padding:12px;overflow:auto}#pg.on{display:block}
+.pcard{background:#f4f1e8;color:#14201c;border-radius:20px;padding:16px;max-width:560px;margin:0 auto;animation:pop .3s}#pgx{background:#e9dfd0;color:#3a2d26;min-width:44px;padding:0}
+.hp{display:grid;gap:10px;margin-top:12px}.hp section{display:flex;gap:12px;background:#fff;border-radius:14px;padding:12px}.hp i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:18px}.hp b{display:block;font-size:17px}.hp p{margin:2px 0 0;color:#44524d;font-size:15px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:12px}.lgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;background:#fff;color:#14201c;box-shadow:0 3px 0 #d6cbbd;padding:6px}.lgrid button b{font-size:22px}.lgrid button small{color:#f5b301;letter-spacing:1px}.lgrid button.cur{background:#2563eb;color:#fff;box-shadow:0 3px 0 #1e3a8a}.lgrid button:disabled{opacity:.4}
+.set{display:grid;gap:10px;margin-top:12px}.set div{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px}.set div>span{flex:1}.set small{display:block;color:#6a5d52;font-size:13px}.set button{background:#3a2d26;color:#fff;min-width:96px}.set button.on{background:#22a06b}.set .danger{background:#e5484d}
+.pcoins{margin:10px 0;font-weight:700}
+.shopbox{display:grid;gap:8px;text-align:left}
+#dash{z-index:6;position:absolute;inset:0;display:none;background:#0b1210d9;padding:12px;overflow:auto}#dash.on{display:block}
+#dcard{background:#f4f1e8;color:#14201c;border-radius:20px;padding:16px;max-width:560px;margin:0 auto;animation:pop .3s}
+.dh{display:flex;align-items:center;justify-content:space-between}.dh h2{margin:0;font-size:30px;line-height:1.05}#dx{background:#e9dfd0;color:#3a2d26;min-width:44px;padding:0}
+.daily{display:flex;align-items:center;gap:12px;background:linear-gradient(#ffd04d,#f5b301);border-radius:16px;padding:12px 14px;margin:12px 0 4px;color:#3a2d26}.daily b{display:block;font-size:18px}.daily small{font-size:13px}.daily button{background:#3a2d26;color:#ffd27a;margin-left:auto;flex:none}.daily.done{background:#e9dfd0}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}.k{background:#fff;border-radius:14px;padding:10px 12px}.k span{display:block;font-size:13px;color:#6a5d52}.k b{font-size:24px;line-height:1.2}.k.big{grid-column:span 2;background:#1e40af;color:#fff}.k.big span{color:#bcd0ff}
+#dcard h3{margin:18px 0 8px;font-size:18px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:96px;background:#fff;border-radius:14px;padding:10px}.hist i{flex:1;border-radius:4px 4px 0 0;min-height:6px}.hist p{margin:auto;color:#6a5d52}
+.lg{display:flex;gap:14px;font-size:13px;color:#6a5d52;margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}.lvc{background:#fff;border-radius:10px;padding:6px;text-align:center;font-size:13px}.lvc b{display:block;color:#f5b301;letter-spacing:1px}.lvc b.no{color:#d6cbbd}
+.ach{display:grid;gap:8px}.a{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px}.a>div{flex:1}.a small{display:block;color:#6a5d52;font-size:13px}.pb{height:6px;background:#e2d8ca;border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;background:#3b82f6}
+.a button{background:linear-gradient(#ffd04d,#f5b301);color:#3a2d26;box-shadow:0 3px 0 #a16207;padding:0 12px;white-space:nowrap}.a button:disabled{opacity:.45;cursor:default}.a.done{opacity:.55}
 #err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px}
 </style>
 <main id="w"><canvas id="fx"></canvas><div id="toast"></div><div id="err">This game needs 3D graphics (WebGL), which this browser has turned off.</div>
-<div id="ov"><div id="card"><h2 id="oh"></h2><div id="st"></div><p id="op"></p><div id="shop"></div><div class="row"><button id="up2">Upgrades</button><button id="go"></button></div></div></div>
+<div id="ov"><div id="card"><h2 id="oh"></h2><div id="st"></div><p id="op"></p><div id="shop" class="shopbox"></div><div class="row"><button id="up2">Upgrades</button><button id="go"></button></div></div></div>
+<div id="menu">
+<h2>Tower Link</h2><p class="tag">Link your towers. Conquer the map.</p>
+<div class="chips" id="chips"></div>
+<button id="play">Play</button>
+<div class="mg">
+<button data-p="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+<button data-p="upgrades"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Upgrades</button>
+<button data-p="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats<b class="mdot" id="mdot"></b></button>
+<button data-p="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>How to play</button>
+<button data-p="settings" id="mset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div>
+</div>
+<div id="pg"><div class="pcard"><div class="dh"><h2 id="pgt"></h2><button id="pgx" aria-label="Close">✕</button></div><div id="pgb"></div></div></div>
+<div id="dash"><div id="dcard"><div class="dh"><h2>Your stats</h2><button id="dx" aria-label="Close">✕</button></div><div id="dbody"></div></div></div>
 </main>
 
 <style>
-footer{padding:9px 14px;background:var(--bar);font-size:14px;color:#cdbfae;text-align:center}
-footer b{color:#ffd27a}
+footer{display:flex;gap:8px;align-items:stretch;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bar)}
+#abs{display:flex;gap:8px;flex:1}
+.ab,.fb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 8px;background:#3a2d26;color:#fff;box-shadow:0 3px 0 #120d0b;overflow:hidden;font-size:12px;font-weight:700}
+.ab{flex:1}.ab svg,.fb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab .cdv{position:absolute;inset:0;background:conic-gradient(#000b var(--p,0%),transparent 0);pointer-events:none}
+.ab.on{box-shadow:0 0 0 2px #fff,0 0 16px currentColor}.ab.lock{opacity:.35}
+#ab-freeze{color:#8fe3ff}#ab-boost{color:#ffd27a}#ab-shield{color:#9dffb0}
+#spd{min-width:52px;font-size:16px}
+#dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;display:none;box-shadow:0 0 0 2px #3a2d26}#dot.on{display:block}
 </style>
-<footer><b>Drag</b> or <b>tap</b> a blue tower, then a target · <b>Swipe</b> across a path to cut it · Towers pass on troops they receive</footer>
+<footer>
+<div id="abs">
+<button class="ab" id="ab-freeze" data-k="freeze" aria-label="Freeze enemy troops"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg><span class="lb">Freeze</span><i class="cdv"></i></button>
+<button class="ab" id="ab-boost" data-k="boost" aria-label="Boost your troops"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span class="lb">Boost</span><i class="cdv"></i></button>
+<button class="ab" id="ab-shield" data-k="shield" aria-label="Shield your towers"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span class="lb">Shield</span><i class="cdv"></i></button>
+</div>
+<button class="fb" id="spd" aria-label="Game speed">1x</button>
+<button class="fb" id="stb" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats<b id="dot"></b></button>
+</footer>
 
 <script>{{THREE}}</script>
 <script src="game.js"></script>

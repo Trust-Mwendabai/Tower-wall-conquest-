@@ -2,21 +2,16 @@
 
 An ad-free tower-conquest strategy game that runs in any browser, phone or desktop. One HTML file, no installs, no ads.
 
-## How to play
+## What's in the game
 
-- **Drag** from one of your blue towers to another tower, or **tap** your tower then tap the target.
-  - Grey (neutral) or enemy tower: your troops attack it. Your own tower: they reinforce it.
-- Sending troops is free: towers **keep their count** while they send. Towers grow up to **50** troops (MAX).
-- Troops that reach one of your towers are **passed on** along that tower's paths, on top of what it sends itself.
-- The **bar at the top** shows each colour's share of all troops.
-- **Swipe** across one of your paths to cut it.
-- **Gates (x2, x3):** troops that march through a gate are multiplied.
-- **Curved paths (from level 3):** draw your path with your finger to steer troops through gates and around **walls** (from level 5). Redraw an existing path to reshape it.
-- Towers level up at **10** and **25** troops: they train faster and can run more paths.
-- A second rival joins at level 4, and a **turret** from level 6 shoots troops near it. Capture it to make it yours.
-- Earn **coins** for captures and **combos**. Win fast without losing a tower for **3 stars**, keep a **win streak**, and beat a **boss** every 5th level for double coins.
-- Spend coins in **Upgrades**: bigger starting army, faster training, faster troops, stronger captured towers.
-- Tap **♪** to mute or unmute.
+- **Home screen** with Play, Levels (replay any unlocked level), Upgrades, Stats, How to play and Settings (sound, graphics quality, speed, reset).
+- **Abilities**: Freeze (stops enemy troops), Boost (doubles your troop speed), Shield (protects your towers), each with a cooldown.
+- **2x speed** button.
+- **Stats dashboard**: games, win rate, captures, troops sent and multiplied, streaks, fastest win, time played, recent games chart and stars per level.
+- **Achievements** and a **daily reward** that grows each day up to day 7.
+- **Day, sunset and night** levels.
+
+The full rules are on the in-game **How to play** page.
 
 ## Run it
 

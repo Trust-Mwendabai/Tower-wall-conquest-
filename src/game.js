@@ -12,8 +12,12 @@ SFX.gate=()=>{const n=performance.now();if(n-lastGate<90)return;lastGate=n;tone(
 let lastGate=0;
 
 /* ---------------- save ---------------- */
-let S={lvl:1,coins:0,up:{start:0,prod:0,speed:0,recruit:0},stars:{}};
-try{const j=JSON.parse(localStorage.getItem('towerlink-save')||'null');if(j)S=Object.assign(S,j,{up:Object.assign(S.up,j.up||{})})}catch(e){}
+let S={lvl:1,coins:0,up:{start:0,prod:0,speed:0,recruit:0},stars:{},st:{games:0,wins:0,losses:0,cap:0,lost:0,sent:0,mult:0,bestStreak:0,fastest:0,boss:0,coins:0,time:0,ab:0,hist:[]},daily:{last:'',day:0},ach:{},seen:{}};
+try{const j=JSON.parse(localStorage.getItem('towerlink-save')||'null');if(j)S=Object.assign(S,j,{up:Object.assign(S.up,j.up||{}),st:Object.assign(S.st,j.st||{}),daily:Object.assign(S.daily,j.daily||{}),ach:j.ach||{},seen:j.seen||{}})}catch(e){}
+function addCoins(n){S.coins+=n;S.st.coins+=n}
+let lc={cap:0,sent:0,mult:0},spd=1;
+const AB={freeze:{cd:30,dur:3.5,lv:2},boost:{cd:25,dur:6,lv:2},shield:{cd:35,dur:5,lv:3}};
+const ab={};function resetAb(){for(const k in AB)ab[k]={cd:0,t:0}}resetAb();
 let lvl=S.lvl;
 function save(){S.lvl=lvl;try{localStorage.setItem('towerlink-save',JSON.stringify(S))}catch(e){}}
 
@@ -56,7 +60,7 @@ R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;
 wrap.prepend(R3.domElement);
 const scene=new THREE.Scene(),SKY=0x2a211c;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,30,70);
 const cam=new THREE.PerspectiveCamera(36,1,.1,300);let camBase=new THREE.Vector3();
-scene.add(new THREE.HemisphereLight(0xcfdcff,0x4a3424,.3));
+const hemi=new THREE.HemisphereLight(0xcfdcff,0x4a3424,.3);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffdcaa,1.45);sun.position.set(-7,18,9);sun.castShadow=true;
 const small=Math.min(innerWidth,innerHeight)<700;
 sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);
@@ -238,6 +242,7 @@ function syncTower(t){
     v.b1.position.y=.3+v.h*.3;v.b2.position.y=.3+v.h*.8;v.b2.visible=k>=1;v.wb.position.y=.3+v.h*.57;
     if(!RM){v.gem.rotation.y=time*1.6+v.seed;v.gem.position.y=1.3+Math.sin(time*2.4+v.seed)*.06}
   }
+  if(!v.bub){v.bub=new THREE.Mesh(bubG,bubM);v.bub.position.y=1;v.bub.scale.set(1.05,1.5,1.05);v.gp.add(v.bub)}v.bub.visible=t.o===1&&ab.shield.t>0;
   v.gp.scale.setScalar(1.22*(1+Math.max(0,t.pop||0)*.55));
 }
 function makeGate(gt){
@@ -286,7 +291,8 @@ const troopB=new THREE.InstancedMesh(G.body3,std({roughness:.55}),MAXU),troopH=n
 troopB.castShadow=troopH.castShadow=true;troopB.frustumCulled=troopH.frustumCulled=false;
 {const c=new THREE.Color(1,1,1);for(let i=0;i<MAXU;i++)troopB.setColorAt(i,c)}
 scene.add(troopB,troopH);
-const dmy=new THREE.Object3D(),tcol=TC.map(c=>new THREE.Color(c));
+const dmy=new THREE.Object3D(),tcol=TC.map(c=>new THREE.Color(c)),ICE=new THREE.Color(0xbff0ff);
+const bubG=new THREE.SphereGeometry(1,32,16),bubM=new THREE.MeshBasicMaterial({color:0x7dffa0,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
 
 /* projection & input helpers */
 const V=new THREE.Vector3();
@@ -312,11 +318,14 @@ function fit(){
 const ro=new ResizeObserver(fit);ro.observe(wrap);
 
 /* ---------------- level ---------------- */
-let toastT=0;
+let toastT=0,tip='';
 function toast(t){toastEl.textContent=t;toastEl.classList.add('on');toastT=4.5}
 function build(k){
   clearLevel();
   const r=rng(k*9973+7);T=[];U=[];L=[];shots=[];fx=[];GATES=[];WALLS=[];aiT=0;sel=null;drag=null;cut=null;
+  lc={cap:0,sent:0,mult:0};resetAb();
+  {const TH=[{bg:0x2a211c,sun:0xffdcaa,si:1.45,sp:[-7,18,9],h:.3,e:1.15},{bg:0x3a2216,sun:0xff9a55,si:1.4,sp:[-15,7,4],h:.22,e:1.1},{bg:0x0c1020,sun:0x9fb4ff,si:.6,sp:[-6,16,6],h:.14,e:1.3}],th=TH[k%4===0?2:k%4===3?1:0];
+   scene.background.set(th.bg);scene.fog.color.set(th.bg);sun.color.set(th.sun);sun.intensity=th.si;sun.position.set(...th.sp);hemi.intensity=th.h;R3.toneMappingExposure=th.e}
   boss=k%5===0;playT=0;lostAny=false;combo=0;lastCap=-9;curves=k>=3;
   aiInt=(k<=2?3.4:Math.max(.75,3.2-k*.16))*(boss?.85:1);aiDelay=k===1?12:k===2?8:Math.max(2,9-k);
   const add=(x,y,o,c,type='tower')=>T.push({x,y,o,c,type,acc:0,cd:0});
@@ -345,7 +354,8 @@ function build(k){
   T.forEach(makeTower);GATES.forEach(makeGate);WALLS.forEach(makeWall);
   $('lv').textContent='Level '+k+(boss?' · Boss':'');
   const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block straight paths, so curve around them',6:'Capture the turret: it shoots enemy troops that pass by'};
-  if(tips[k])toast(tips[k]);else if(boss)toast('Boss level! Double coins if you win');
+  tip=tips[k]||(boss?'Boss level! Double coins if you win':'');
+  S.max=Math.max(S.max||1,k);
   state='play';$('ov').classList.remove('on');
 }
 
@@ -362,9 +372,9 @@ function link(a,b,o,pts){
 
 function capture(i,o){
   const t=T[i],prev=t.o;t.o=o;t.c=o===1?1+2*S.up.recruit:1;t.pop=.35;
-  if(o===1){SFX.capMe();shake=Math.max(shake,5);const p0=PH(t);combo=playT-lastCap<1.8?combo+1:1;lastCap=playT;const gain=2+(combo>1?combo:0);S.coins+=gain;coinsEl();
+  if(o===1){SFX.capMe();S.st.cap++;lc.cap++;shake=Math.max(shake,5);const p0=PH(t);combo=playT-lastCap<1.8?combo+1:1;lastCap=playT;const gain=2+(combo>1?combo:0);addCoins(gain);coinsEl();
     fx.push({txt:'+'+gain,x:p0.x,y:p0.y-R()*1.4,t:1,c:'#ffd27a'});if(combo>1)fx.push({txt:'Combo x'+combo+'!',x:p0.x,y:p0.y-R()*2.3,t:1.2,c:'#fff',big:1})}
-  else if(prev===1){SFX.capThem();lostAny=true;shake=Math.max(shake,8)}
+  else if(prev===1){SFX.capThem();S.st.lost++;lostAny=true;shake=Math.max(shake,8)}
   if(sel===i&&o!==1)sel=null;
   L=L.filter(l=>l.a!==i);
   const p=PH(t);burst(p.x,p.y,COL[o],22,170);burst(p.x,p.y,'#fff',8,120);ring(p.x,p.y,COL[o]);
@@ -372,15 +382,15 @@ function capture(i,o){
 
 /* ---------------- simulation ---------------- */
 function update(dt){
-  playT+=dt;
+  playT+=dt;S.st.time+=dt;tickAb(dt);
   for(const t of T){
     if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)]*(t.o===1?.9**S.up.prod:1);while(t.acc>=iv){t.acc-=iv;if(t.c<MAXC)t.c++}}
   }
   T.forEach((t,i)=>{let o=outs(i);while(o.length>maxL(t)){const x=o.shift();L=L.filter(l=>l!==x)}});
-  for(const l of L){const s=T[l.a];l.s+=dt;if(l.s>=SEND[lv(s)]){l.s=0;U.push({a:l.a,b:l.b,o:s.o,p:l.path,d:0,ci:0})}}
+  for(const l of L){const s=T[l.a];l.s+=dt;if(l.s>=SEND[lv(s)]){l.s=0;if(s.o===1){S.st.sent++;lc.sent++}U.push({a:l.a,b:l.b,o:s.o,p:l.path,d:0,ci:0})}}
   const born=[];
-  for(const u of U){if(u.dead)continue;u.d+=SPEED*(u.o===1?1+.12*S.up.speed:1)*dt;
-    while(u.ci<u.p.cross.length&&u.d>=u.p.cross[u.ci].d){const c=u.p.cross[u.ci];u.ci++;c.gt.flash=.3;if(u.o===1)SFX.gate();
+  for(const u of U){if(u.dead)continue;if(ab.freeze.t>0&&u.o!==1)continue;u.d+=SPEED*(u.o===1?(1+.12*S.up.speed)*(ab.boost.t>0?2:1):1)*dt;
+    while(u.ci<u.p.cross.length&&u.d>=u.p.cross[u.ci].d){const c=u.p.cross[u.ci];u.ci++;c.gt.flash=.3;if(u.o===1){SFX.gate();S.st.mult+=c.f-1;lc.mult+=c.f-1}
       for(let k=1;k<c.f;k++)born.push({a:u.a,b:u.b,o:u.o,p:u.p,d:u.d-k*.17,ci:u.ci})}}
   for(const b of born)U.push(b);
   const grid=new Map();
@@ -395,6 +405,7 @@ function update(dt){
   const fwd=[];
   for(const u of U){if(u.dead||u.d<u.p.len)continue;u.dead=1;const t=T[u.b];
     if(t.o===u.o){const o=outs(u.b);if(o.length){const l=o[(t.rr=(t.rr||0)+1)%o.length];fwd.push({a:l.a,b:l.b,o:u.o,p:l.path,d:0,ci:0})}else if(t.c<MAXC)t.c++}
+    else if(t.o===1&&ab.shield.t>0){if(Math.random()<.4){const p=PH(t);burst(p.x,p.y,'#9dffb0',2,60)}}
     else{if(u.o===1||t.o===1)SFX.hit();if(Math.random()<.5){const p=PH(t);burst(p.x,p.y,COL[u.o],2,80)}t.c--;if(t.c<0)capture(u.b,u.o)}}
   U=U.filter(u=>!u.dead).concat(fwd);
   if(U.length>MAXU)U.length=MAXU;
@@ -489,13 +500,14 @@ function sync(dt){
   const n=Math.min(U.length,MAXU);
   for(let i=0;i<n;i++){const u=U[i];if(u.x===undefined){const q=at(u.p,u.d);u.x=q.x;u.z=q.z;u.ang=q.ang}
     const bob=RM?0:Math.abs(Math.sin(time*14+u.d*9))*.045,vis=u.d>.55&&u.d<u.p.len-.5?1:.001;
-    dmy.position.set(u.x,.25+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.7);dmy.updateMatrix();troopB.setMatrixAt(i,dmy.matrix);troopB.setColorAt(i,tcol[u.o]);
+    dmy.position.set(u.x,.25+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.7);dmy.updateMatrix();troopB.setMatrixAt(i,dmy.matrix);troopB.setColorAt(i,ab.freeze.t>0&&u.o!==1?ICE:tcol[u.o]);
     dmy.position.y=.56+bob;dmy.updateMatrix();troopH.setMatrixAt(i,dmy.matrix)}
   troopB.count=troopH.count=n;troopB.instanceMatrix.needsUpdate=troopH.instanceMatrix.needsUpdate=true;if(troopB.instanceColor)troopB.instanceColor.needsUpdate=true;
   cam.position.copy(camBase);if(shake>0&&!RM){cam.position.x+=(Math.random()-.5)*shake*.03;cam.position.y+=(Math.random()-.5)*shake*.03}
 }
 function draw2d(){
   g.clearRect(0,0,W,H);const r=R();
+  for(const[k,c]of[['freeze','143,227,255'],['boost','255,210,122'],['shield','125,255,160']])if(ab[k].t>0){const a=Math.min(1,ab[k].t)*.35,gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(1,`rgba(${c},${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
   for(const gt of GATES){const p=proj((gt.p1.x+gt.p2.x)/2,1.95,(gt.p1.z+gt.p2.z)/2);label('x'+gt.f,p.x,p.y,Math.round(r*.75),gt.f===3?'#ffb347':'#7cf0ff')}
   if(sel!==null&&T[sel]){const p=PG(T[sel]);g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([8,6]);g.lineDashOffset=-time*30;g.beginPath();g.ellipse(p.x,p.y,r*1.3,r*.6,0,0,7);g.stroke();g.setLineDash([])}
   if(lvl===1&&state==='play'&&!L.some(l=>T[l.a].o===1)&&!drag&&sel===null){
@@ -535,18 +547,22 @@ function end(win){
   let stars=0,earn;
   if(win){stars=playT<75&&!lostAny?3:playT<140?2:1;streak++;earn=Math.round((20+lvl*5+stars*10)*(boss?2:1)*(1+Math.min(streak-1,5)*.1));S.stars[lvl]=Math.max(S.stars[lvl]||0,stars)}
   else{streak=0;earn=5+lvl}
-  S.coins+=earn;save();coinsEl();setTimeout(()=>SFX.coin(),700);
+  const st=S.st;st.games++;win?st.wins++:st.losses++;st.bestStreak=Math.max(st.bestStreak,streak);
+  if(win){if(!st.fastest||playT<st.fastest)st.fastest=Math.round(playT);if(boss)st.boss++}
+  st.hist.push({l:lvl,w:win?1:0,t:Math.round(playT),s:stars});if(st.hist.length>20)st.hist.shift();
+  addCoins(earn);for(const a of ACH)if(a.v()>=a.g&&!S.ach[a.id]&&!S.seen[a.id]){S.seen[a.id]=1;setTimeout(()=>toast('Achievement unlocked: '+a.n+'. Claim it in Stats'),900)}
+  save();dotUI();coinsEl();setTimeout(()=>SFX.coin(),700);
   oh.textContent=win?(boss?'Boss defeated!':'Level '+lvl+' cleared'):'Towers lost';
   $('st').innerHTML=win?[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join(''):'';
-  op.textContent=win?`+${earn} coins · ${Math.round(playT)}s${streak>1?' · '+streak+' wins in a row':''}${stars<3?' · Win faster without losing a tower for 3 stars':''}`:`+${earn} coins. Buy upgrades and try again.`;
+  op.textContent=win?`+${earn} coins · ${Math.round(playT)}s · ${lc.cap} captured${lc.mult?' · '+lc.mult+' multiplied':''}${streak>1?' · '+streak+' wins in a row':''}${stars<3?' · Win faster without losing a tower for 3 stars':''}`:`+${earn} coins. Buy upgrades and try again.`;
   go.textContent=win?'Next level':'Try again';
   $('shop').classList.remove('open');shop();
   ov.classList.add('on');go.focus();
 }
 {{SHOP}}
 function coinsEl(){$('co').textContent=S.coins;const w=$('cw');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump')}
-go.addEventListener('click',()=>{au();if(state==='won'){lvl++;save()}build(lvl)});
-$('rs').addEventListener('click',()=>{au();build(lvl)});
+go.addEventListener('click',()=>{au();if(state==='won'){lvl++;save()}build(lvl);showTip()});
+$('rs').addEventListener('click',()=>{au();if(state==='menu')return;build(lvl)});
 const mu=$('mu');mu.classList.toggle('off',muted);
 mu.addEventListener('click',()=>{muted=!muted;mu.classList.toggle('off',muted);au();try{localStorage.setItem('towerlink-mute',muted?'1':'0')}catch(e){}if(!muted)SFX.select()});
 
@@ -555,6 +571,119 @@ let sbT=0;const segs=[1,2,3].map(o=>{const d=document.createElement('div');d.cla
 function strength(){const tot=[0,0,0,0];for(const t of T)tot[t.o]+=t.c;for(const u of U)tot[u.o]++;
   const sum=tot[1]+tot[2]+tot[3]||1;segs.forEach((d,k)=>{const v=tot[k+1],pc=Math.round(v/sum*100);d.style.display=v>0?'flex':'none';d.style.flexGrow=v;d.textContent=pc>=8?pc+'%':''})}
 
+
+/* ---------------- abilities, speed ---------------- */
+SFX.freeze=()=>{noise(.4,.2,5000);[1200,900,700].forEach((f,i)=>tone(f,.2,'sine',.08,.7,i*.05))};
+SFX.boost=()=>[400,600,900].forEach((f,i)=>tone(f,.15,'sawtooth',.05,1.3,i*.05));
+SFX.shield=()=>[523,784,1047].forEach((f,i)=>tone(f,.4,'sine',.09,0,i*.04));
+function tickAb(dt){for(const k in ab){const a=ab[k];a.t=Math.max(0,a.t-dt);a.cd=Math.max(0,a.cd-dt)}}
+const abBtns=[...document.querySelectorAll('.ab')];
+abBtns.forEach(b=>b.addEventListener('click',()=>{au();const k=b.dataset.k,a=ab[k],d=AB[k];
+  if(lvl<d.lv){toast(b.querySelector('.lb').textContent+' unlocks at level '+d.lv);return}
+  if(state!=='play'||a.cd>0)return;a.t=d.dur;a.cd=d.cd;S.st.ab++;SFX[k]();shake=Math.max(shake,3)}));
+function abUI(){for(const b of abBtns){const k=b.dataset.k,a=ab[k],d=AB[k];b.classList.toggle('lock',lvl<d.lv);b.classList.toggle('on',a.t>0);b.style.setProperty('--p',(a.cd/d.cd*100).toFixed(1)+'%')}}
+$('spd').addEventListener('click',()=>{au();spd=spd===1?2:1;$('spd').textContent=spd+'x';SFX.select()});
+
+/* ---------------- stats dashboard ---------------- */
+const starsTotal=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+const ACH=[
+  {id:'win1',n:'First victory',d:'Win a level',g:1,v:()=>S.st.wins,c:20},
+  {id:'cap50',n:'Conqueror',d:'Capture 50 towers',g:50,v:()=>S.st.cap,c:60},
+  {id:'cap300',n:'Warlord',d:'Capture 300 towers',g:300,v:()=>S.st.cap,c:200},
+  {id:'mult200',n:'Multiplier',d:'Multiply 200 troops through gates',g:200,v:()=>S.st.mult,c:60},
+  {id:'mult2k',n:'Army factory',d:'Multiply 2,000 troops',g:2000,v:()=>S.st.mult,c:200},
+  {id:'stars15',n:'Star collector',d:'Earn 15 stars',g:15,v:starsTotal,c:80},
+  {id:'streak5',n:'Hot streak',d:'Win 5 levels in a row',g:5,v:()=>S.st.bestStreak,c:80},
+  {id:'boss1',n:'Boss slayer',d:'Beat a boss level',g:1,v:()=>S.st.boss,c:100},
+  {id:'fast',n:'Lightning war',d:'Win a level in under 40 seconds',g:1,v:()=>S.st.fastest&&S.st.fastest<40?1:0,c:60},
+  {id:'ab20',n:'Power player',d:'Use 20 abilities',g:20,v:()=>S.st.ab,c:50},
+];
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function dailyInfo(){const now=new Date(),t=dstr(now);if(S.daily.last===t)return null;now.setDate(now.getDate()-1);const day=S.daily.last===dstr(now)?Math.min(S.daily.day+1,7):1;return{day,coins:20*day}}
+const claimable=()=>!!dailyInfo()||ACH.some(a=>a.v()>=a.g&&!S.ach[a.id]);
+function dotUI(){const c=claimable();$('dot').classList.toggle('on',c);$('mdot').classList.toggle('on',c)}
+function fmtT(s){s=Math.round(s);return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+s%60+'s':s+'s'}
+const n0=x=>x.toLocaleString('en-US');
+function renderDash(){
+  const st=S.st,di=dailyInfo(),wr=st.games?Math.round(st.wins/st.games*100):0,best=Math.max(lvl-1,...Object.keys(S.stars).map(Number),0);
+  const K=[['Win rate',wr+'%'],['Levels cleared',n0(best)],['Total stars',n0(starsTotal())],['Towers captured',n0(st.cap)],['Towers lost',n0(st.lost)],['Troops sent',n0(st.sent)],['Troops multiplied',n0(st.mult)],['Best win streak',n0(st.bestStreak)],['Fastest win',st.fastest?st.fastest+'s':'–'],['Bosses beaten',n0(st.boss)],['Abilities used',n0(st.ab)],['Coins earned',n0(st.coins)],['Time played',fmtT(st.time)]];
+  const mx=Math.max(30,...st.hist.map(h=>h.t));
+  const top=Math.max(best,lvl);
+  $('dbody').innerHTML=
+   (di?`<div class="daily"><div><b>Daily reward · day ${di.day}</b><small>Come back every day: up to ${20*7} coins on day 7</small></div><button data-daily>Claim ${di.coins}</button></div>`
+      :`<div class="daily done"><div><b>Daily reward claimed</b><small>Day ${S.daily.day} streak. Come back tomorrow for more</small></div></div>`)+
+   `<div class="kp"><div class="k big"><span>Games played</span><b>${n0(st.games)}</b> <span>${n0(st.wins)} won · ${n0(st.losses)} lost</span></div>${K.map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+
+   `<h3>Recent games</h3><div class="hist">${st.hist.length?st.hist.map(h=>`<i title="Level ${h.l}: ${h.w?'won':'lost'} in ${h.t}s" style="height:${Math.max(8,h.t/mx*100)}%;background:${h.w?'#22a06b':'#e5484d'}"></i>`).join(''):'<p>Play a level to see your history</p>'}</div>
+    <div class="lg"><span><i style="background:#22a06b"></i>Won</span><span><i style="background:#e5484d"></i>Lost</span><span>Bar height = time taken</span></div>`+
+   `<h3>Level stars</h3><div class="lvls">${Array.from({length:top},(_,i)=>{const n=S.stars[i+1]||0;return `<div class="lvc">Level ${i+1}<b class="${n?'':'no'}">${'★'.repeat(n)+'☆'.repeat(3-n)}</b></div>`}).join('')}</div>`+
+   `<h3>Achievements</h3><div class="ach">${ACH.map((a,i)=>{const v=Math.min(a.v(),a.g),done=S.ach[a.id];return `<div class="a ${done?'done':''}"><div><b>${a.n}</b><small>${a.d} · ${n0(v)}/${n0(a.g)}</small><div class="pb"><i style="width:${v/a.g*100}%"></i></div></div>${done?'<span>Claimed</span>':`<button data-a="${i}" ${v<a.g?'disabled':''}><span class="coin"></span> ${a.c}</button>`}</div>`}).join('')}</div>`;
+}
+let before='play';
+function openDash(){au();before=state;if(state==='play')state='paused';renderDash();$('dash').classList.add('on')}
+function closeDash(){$('dash').classList.remove('on');if(state==='paused')state=before}
+$('stb').addEventListener('click',openDash);$('dx').addEventListener('click',closeDash);
+$('dbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-daily')){const di=dailyInfo();if(!di)return;S.daily={last:dstr(new Date()),day:di.day};addCoins(di.coins)}
+  else{const a=ACH[+b.dataset.a];if(!a||S.ach[a.id]||a.v()<a.g)return;S.ach[a.id]=1;addCoins(a.c)}
+  SFX.coin();save();coinsEl();dotUI();renderDash()});
+
+
+/* ---------------- home menu & pages ---------------- */
+let menuFrom='fresh';
+function showTip(){if(tip)toast(tip)}
+function showMenu(first){
+  if(!first)menuFrom=state;state='menu';drag=null;sel=null;
+  $('ov').classList.remove('on');$('dash').classList.remove('on');$('pg').classList.remove('on');
+  const next=menuFrom==='won'?lvl+1:lvl;
+  $('play').textContent=menuFrom==='play'?'Continue level '+lvl:'Play level '+next;
+  $('chips').innerHTML=`<span>Level ${next}</span><span class="st">★ ${starsTotal()}</span><span><span class="coin"></span> ${n0(S.coins)}</span>`;
+  dotUI();$('menu').classList.add('on');
+}
+function playNow(){au();$('menu').classList.remove('on');
+  if(menuFrom==='play'||menuFrom==='fresh'){state='play';if(menuFrom==='fresh')showTip();menuFrom='play';return}
+  if(menuFrom==='won'){lvl++;save()}build(lvl);showTip()}
+$('play').addEventListener('click',playNow);
+$('hm').addEventListener('click',()=>{au();if(state!=='menu')showMenu()});
+const HELP=[
+ ['#2563eb','1','Goal','Capture every red and yellow tower. Grey towers are neutral and easy to grab.'],
+ ['#22a06b','➜','Send troops','Drag from your blue tower to another tower, or tap your tower then the target. Troops attack enemy and grey towers, and reinforce your own.'],
+ ['#e5484d','✂','Cut a path','Swipe across one of your paths to stop sending troops that way.'],
+ ['#7c3aed','▲','Towers grow','Towers keep their troops while sending and fill up to 50 (MAX). At 10 and 25 troops they grow taller, train faster and can run more paths.'],
+ ['#0ea5e9','⇢','Pass-through','Troops that reach your own tower are passed on along its paths, on top of what it sends.'],
+ ['#06b6d4','×2','Gates','Troops that march through an x2 or x3 gate are multiplied. Gates appear from level 2.'],
+ ['#f59e0b','∿','Curved paths','From level 3, draw your path with your finger to steer through gates and around walls. Redraw a path to reshape it.'],
+ ['#78716c','▬','Walls','From level 5, walls block straight paths. Curve around them.'],
+ ['#64748b','◎','Turret','From level 6, a turret shoots enemy troops in its ring. Capture it to make it fire for you.'],
+ ['#0891b2','❄','Abilities','Freeze stops enemy troops, Boost doubles your troop speed, Shield protects your towers. Each recharges after use.'],
+ ['#ca8a04','★','Coins and stars','Earn coins for captures, combos and wins. Win fast without losing a tower for 3 stars. Bosses every 5th level pay double.'],
+ ['#1e40af','▮','Strength bar','The bar at the top shows each colour\'s share of all troops on the map.'],
+];
+function page(k){au();const b=$('pgb');let t='';
+  if(k==='stats'){openDash();return}
+  if(k==='help'){t='How to play';b.innerHTML='<div class="hp">'+HELP.map(([c,i,h,p])=>`<section><i style="background:${c}">${i}</i><div><b>${h}</b><p>${p}</p></div></section>`).join('')+'</div>'}
+  if(k==='levels'){t='Levels';const mx=Math.max(S.max||1,lvl);b.innerHTML='<div class="lgrid">'+Array.from({length:mx+5},(_,i)=>{const n=i+1,s=S.stars[n]||0;return `<button data-l="${n}" class="${n===lvl?'cur':''}" ${n>mx?'disabled':''}><b>${n}</b><small>${n>mx?'Locked':'★'.repeat(s)+'☆'.repeat(3-s)}</small></button>`}).join('')+'</div>'}
+  if(k==='upgrades'){t='Upgrades';b.innerHTML=`<p class="pcoins"><span class="coin"></span> ${n0(S.coins)} coins</p><div class="shopbox"></div>`;shop()}
+  if(k==='settings'){t='Settings';b.innerHTML=`<div class="set">
+    <div><span><b>Sound</b><small>Effects and music cues</small></span><button data-s="sound" class="${muted?'':'on'}">${muted?'Off':'On'}</button></div>
+    <div><span><b>Graphics</b><small>Use Low if the game feels slow</small></span><button data-s="gfx" class="${S.gfx==='low'?'':'on'}">${S.gfx==='low'?'Low':'High'}</button></div>
+    <div><span><b>Game speed</b><small>Speed up battles</small></span><button data-s="spd" class="${spd>1?'on':''}">${spd}x</button></div>
+    <div><span><b>Reset progress</b><small>Start again from level 1. Removes coins, upgrades and stats</small></span><button data-s="reset" class="danger">Reset</button></div></div>`}
+  $('pgt').textContent=t;$('pg').classList.add('on');
+}
+document.querySelectorAll('#menu [data-p]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.p)));
+$('pgx').addEventListener('click',()=>{$('pg').classList.remove('on');if(state==='menu')showMenu(true)});
+$('pgb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){lvl=+b.dataset.l;save();$('pg').classList.remove('on');$('menu').classList.remove('on');build(lvl);showTip();return}
+  const k=b.dataset.s;if(!k)return;
+  if(k==='sound'){muted=!muted;$('mu').classList.toggle('off',muted);try{localStorage.setItem('towerlink-mute',muted?'1':'0')}catch(e){}}
+  if(k==='gfx'){S.gfx=S.gfx==='low'?'high':'low';save();applyGfx();fit()}
+  if(k==='spd'){spd=spd===1?2:1;$('spd').textContent=spd+'x'}
+  if(k==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again';return}
+    try{localStorage.removeItem('towerlink-save')}catch(e){}S={lvl:1,coins:0,up:{start:0,prod:0,speed:0,recruit:0},stars:{},st:{games:0,wins:0,losses:0,cap:0,lost:0,sent:0,mult:0,bestStreak:0,fastest:0,boss:0,coins:0,time:0,ab:0,hist:[]},daily:{last:'',day:0},ach:{},seen:{}};
+    lvl=1;streak=0;save();coinsEl();build(1);menuFrom='fresh';$('pg').classList.remove('on');showMenu(true);return}
+  SFX.select();page('settings')});
+function applyGfx(){const low=S.gfx==='low';R3.setPixelRatio(low?1:Math.min(1.75,devicePixelRatio||1));sun.castShadow=!low}
+
 /* ---------------- loop ---------------- */
 let last=performance.now();
 function loop(now){
@@ -562,12 +691,13 @@ function loop(now){
   time+=dt;stepFx(dt);shake=Math.max(0,shake-dt*30);for(const t of T)if(t.pop>0)t.pop-=dt;
   if(toastT>0&&(toastT-=dt)<=0)toastEl.classList.remove('on');
   if(cut&&cut.fade!==undefined&&(cut.fade-=dt)<=0)cut=null;
-  if(W&&state==='play')update(dt);
+  for(let k=0;k<spd;k++)if(W&&state==='play')update(dt);
+  abUI();
   if(W){sync(dt);R3.render(scene,cam);draw2d()}
   if((sbT-=dt)<=0){sbT=.25;strength()}
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({lvl}));
-const start=d=>{if(d&&d.lvl)lvl=d.lvl;fit();coinsEl();build(lvl);requestAnimationFrame(loop)};
+const start=d=>{if(d&&d.lvl)lvl=d.lvl;applyGfx();fit();coinsEl();dotUI();build(lvl);menuFrom='fresh';showMenu(true);requestAnimationFrame(loop)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

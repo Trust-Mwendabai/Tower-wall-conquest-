@@ -6,8 +6,9 @@ const UPG=[
 ];
 const cost=u=>u.c*(S.up[u.k]+1);
 function shop(){
-  document.getElementById('shop').innerHTML=UPG.map((u,i)=>{const n=S.up[u.k],full=n>=u.max,c=cost(u);
+  const h=UPG.map((u,i)=>{const n=S.up[u.k],full=n>=u.max,c=cost(u);
     return `<div class="u"><div><b>${u.n}</b><small>${u.d}</small><span class="pips">${Array.from({length:u.max},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span></div><button data-i="${i}" ${full||S.coins<c?'disabled':''}>${full?'Max':'<span class="coin"></span> '+c}</button></div>`}).join('');
+  document.querySelectorAll('.shopbox').forEach(e=>e.innerHTML=h);
 }
-document.getElementById('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=UPG[+b.dataset.i],c=cost(u);if(S.coins<c||S.up[u.k]>=u.max)return;S.coins-=c;S.up[u.k]++;save();coinsEl();SFX.coin();shop()});
+document.addEventListener('click',e=>{const b=e.target.closest('.shopbox button');if(!b)return;const u=UPG[+b.dataset.i],c=cost(u);if(S.coins<c||S.up[u.k]>=u.max)return;S.coins-=c;S.up[u.k]++;save();coinsEl();SFX.coin();shop()});
 document.getElementById('up2').addEventListener('click',()=>{au();document.getElementById('shop').classList.toggle('open');shop()});
