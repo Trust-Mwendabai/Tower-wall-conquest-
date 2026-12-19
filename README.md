@@ -22,7 +22,7 @@ Open `index.html` in a browser. To play it online, turn on GitHub Pages:
 
 ## Built with
 
-Plain HTML, Canvas 2D and the Web Audio API. No libraries.
+Plain HTML, Canvas 2D and the Web Audio API. No libraries, and nothing loads from the internet: the Fredoka font (SIL Open Font License) is embedded, so the game and the APK work fully offline.
 
 ## Android app (APK)
 
