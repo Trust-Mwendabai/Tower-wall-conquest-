@@ -680,6 +680,7 @@ function page(k){au();const b=$('pgb');let t='';
     <div><span><b>Vibration</b><small>Buzz when towers change hands</small></span><button data-s="vib" class="${S.vib===false?'':'on'}">${S.vib===false?'Off':'On'}</button></div>
     <div><span><b>Graphics</b><small>Use Low if the game feels slow</small></span><button data-s="gfx" class="${S.gfx==='low'?'':'on'}">${S.gfx==='low'?'Low':'High'}</button></div>
     <div><span><b>Game speed</b><small>Speed up battles</small></span><button data-s="spd" class="${spd>1?'on':''}">${spd}x</button></div>
+    <div><span><b>About</b><small>Tower Link, created by Trust Muhau Mwendabai. Made in Zambia</small></span></div>
     <div><span><b>Reset progress</b><small>Start again from level 1. Removes coins, upgrades and stats</small></span><button data-s="reset" class="danger">Reset</button></div></div>`}
   $('pgt').textContent=t;$('pg').classList.add('on');
 }

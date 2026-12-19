@@ -2,6 +2,8 @@
 
 # Tower Link
 
+Created by **Trust Muhau Mwendabai**.
+
 An ad-free tower-conquest strategy game that runs in any browser, phone or desktop. One HTML file, no installs, no ads.
 
 ## What's in the game
