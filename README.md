@@ -6,6 +6,9 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 
 - **Drag** from one of your blue towers to another tower, or **tap** your tower then tap the target.
   - Grey (neutral) or enemy tower: your troops attack it. Your own tower: they reinforce it.
+- Sending troops is free: towers **keep their count** while they send. Towers grow up to **50** troops (MAX).
+- Troops that reach one of your towers are **passed on** along that tower's paths, on top of what it sends itself.
+- The **bar at the top** shows each colour's share of all troops.
 - **Swipe** across one of your paths to cut it.
 - **Gates (x2, x3):** troops that march through a gate are multiplied.
 - **Curved paths (from level 3):** draw your path with your finger to steer troops through gates and around **walls** (from level 5). Redraw an existing path to reshape it.
