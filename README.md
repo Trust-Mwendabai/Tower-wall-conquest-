@@ -21,3 +21,10 @@ Open `index.html` in a browser. To play it online, turn on GitHub Pages:
 ## Built with
 
 Plain HTML, Canvas 2D and the Web Audio API. No libraries.
+
+## Android app (APK)
+
+Every push to `main` builds an APK with GitHub Actions and attaches it to a new release.
+Latest download: https://github.com/Trust-Mwendabai/Tower-wall-conquest-/releases/latest/download/TowerLink.apk
+
+The Android project lives in `android/` — a full-screen WebView that loads `index.html`.
