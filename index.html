@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Tower Link</title>
-<meta name="claude:search" content="An ad-free strategy game with a textured rocky battlefield, 3D-style towers with waving flags and marching troops, where you capture towers by dragging links between them to send troops. Blue is you, red and yellow are computer opponents, grey towers are neutral. Swipe across a link to cut it, or tap one tower then another. Includes sound effects and a mute button. Levels get harder with more towers, two rivals and a central turret. A tower-war or tower-conquest style mobile game.">
+<meta name="claude:search" content="An ad-free strategy game with a textured rocky battlefield, 3D-style towers with waving flags and marching troops, where you capture towers by dragging links between them to send troops. Blue is you, red and yellow are computer opponents, grey towers are neutral. Swipe across a link to cut it, or tap one tower then another. Includes sound effects, coins, three-star ratings, combos, win streaks, boss levels and an upgrade shop. Levels get harder with more towers, two rivals and a central turret. A tower-war or tower-conquest style mobile game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,26 +20,35 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <style>
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bar)}
+#cw{display:flex;align-items:center;gap:6px;background:#3a2d26;border-radius:12px;padding:8px 12px;color:#ffd27a;box-shadow:0 3px 0 #120d0b}#cw.bump{animation:pop .3s}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#f5b301 55%,#a16207);box-shadow:0 1px 0 #6b3d10;vertical-align:-3px}
+@media(max-width:430px){header{gap:6px;padding:8px 10px}header h1{font-size:18px}#lv,#cw{padding:8px 9px;font-size:14px}}
 header h1{margin:0;font-size:24px;flex:1;color:#ffd27a;text-shadow:0 2px 0 #6b3d10}
 #lv{background:linear-gradient(#4a8cff,#2563eb);box-shadow:0 3px 0 #1e3a8a;border-radius:12px;padding:8px 14px;font-weight:700}
 #mu.off{opacity:.45;text-decoration:line-through}
 #rs,#mu{background:#3a2d26;box-shadow:0 3px 0 #120d0b;color:var(--ink);padding:0 14px}
 </style>
-<header><h1>Tower Link</h1><span id="lv">Level 1</span><button id="mu" aria-label="Sound">♪</button><button id="rs" aria-label="Restart level">↻</button></header>
+<header><h1>Tower Link</h1><span id="cw"><span class="coin"></span><b id="co">0</b></span><span id="lv">Level 1</span><button id="mu" aria-label="Sound">♪</button><button id="rs" aria-label="Restart level">↻</button></header>
 
 <style>
 main{position:relative;flex:1}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{position:absolute;inset:0;display:none;place-items:center;background:#0b1210cc}
 #ov.on{display:grid}
-#card{background:#f4f1e8;color:#14201c;border-radius:22px;padding:26px 28px;text-align:center;width:min(86%,340px)}
+#card{background:#f4f1e8;color:#14201c;border-radius:22px;padding:24px 22px;text-align:center;width:min(92%,390px)}
+#st{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}#st i{font-style:normal;font-size:48px;line-height:1;color:#d6cbbd}#st i.on{color:#f5b301;text-shadow:0 3px 0 #a16207;animation:pop .45s cubic-bezier(.2,1.6,.4,1) backwards}
+.row{display:flex;gap:10px}.row button{flex:1}#up2{background:#e9dfd0;color:#3a2d26;box-shadow:0 4px 0 #b9ab98}
+#shop{display:none;text-align:left;margin:0 0 14px;max-height:46vh;overflow:auto}#shop.open{display:grid;gap:8px}
+.u{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px}.u>div{flex:1}.u b{display:block}.u small{display:block;color:#6a5d52;font-size:13px}
+.pips{display:flex;gap:4px;margin-top:5px}.pips i{width:16px;height:6px;border-radius:3px;background:#e2d8ca}.pips i.on{background:#3b82f6}
+.u button{background:linear-gradient(#ffd04d,#f5b301);color:#3a2d26;box-shadow:0 3px 0 #a16207;padding:0 12px;white-space:nowrap}.u button:disabled{opacity:.45;cursor:default}
 #card h2{margin:0 0 6px;font-size:34px;line-height:1.05}
 #card p{margin:0 0 18px;color:#44524d}
 #go{background:linear-gradient(#4a8cff,#2563eb);box-shadow:0 4px 0 #1e3a8a;color:#fff;width:100%;font-size:18px}
 #ov.on #card{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
 <main><canvas id="c"></canvas>
-<div id="ov"><div id="card"><h2 id="oh"></h2><p id="op"></p><button id="go"></button></div></div>
+<div id="ov"><div id="card"><h2 id="oh"></h2><div id="st"></div><p id="op"></p><div id="shop"></div><div class="row"><button id="up2">Upgrades</button><button id="go"></button></div></div></div>
 </main>
 
 <style>
@@ -64,6 +73,7 @@ function noise(d,v=.2,f=1200,delay=0){if(muted||!ac)return;const t=ac.currentTim
 let lastHit=0,lastShot=0;
 const SFX={
   select:()=>tone(660,.08,'triangle',.12),
+  coin:()=>{tone(988,.08,'square',.06);tone(1319,.16,'square',.06,0,.07)},
   link:()=>{tone(520,.09,'triangle',.14);tone(780,.12,'triangle',.12,0,.07)},
   deny:()=>tone(180,.2,'square',.05,.8),
   cut:()=>noise(.2,.3,2600),
@@ -74,8 +84,11 @@ const SFX={
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.4,'triangle',.15,0,i*.12)),
   lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,.45,'sine',.13,0,i*.16)),
 };
-let sel=null;
-let lvl=1;try{lvl=+localStorage.getItem('towerlink-level')||1}catch(e){}
+let sel=null,boss=false,playT=0,lostAny=false,combo=0,lastCap=-9,shake=0,streak=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={lvl:1,coins:0,up:{start:0,prod:0,speed:0,recruit:0},stars:{}};
+try{const j=JSON.parse(localStorage.getItem('towerlink-save')||'null');if(j)S=Object.assign(S,j,{up:Object.assign(S.up,j.up||{})});else S.lvl=+localStorage.getItem('towerlink-level')||1}catch(e){}
+let lvl=S.lvl;
 let T=[],U=[],L=[],shots=[],state='play',drag=null,cut=null,aiT=0,aiInt=1.3,msg=null;
 
 const rng=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
@@ -88,12 +101,14 @@ const dist=(i,j)=>{const a=P(T[i]),b=P(T[j]);return Math.hypot(a.x-b.x,a.y-b.y)}
 
 function build(k){
   const r=rng(k*9973+7);T=[];U=[];L=[];shots=[];aiT=0;
-  aiInt=Math.max(.7,2.3-k*.12);sel=null;
+  boss=k%5===0;playT=0;lostAny=false;combo=0;lastCap=-9;
+  aiInt=Math.max(.7,2.3-k*.12)*(boss?.85:1);sel=null;
   const add=(x,y,o,c,type='tower')=>T.push({x,y,o,c,type,acc:0,cd:0});
   const two=k>=3;
-  add(.5,.95,1,15);
-  add(.5,.05,2,Math.round(4+k*1.5));
-  if(two)add(r()<.5?.05:.95,.35,3,Math.round(3+k*1.5));
+  const bm=boss?1.7:1;
+  add(.5,.95,1,15+5*S.up.start);
+  add(.5,.05,2,Math.round((4+k*1.5)*bm));
+  if(two)add(r()<.5?.05:.95,.35,3,Math.round((3+k*1.5)*bm));
   if(k>=4)add(.5,.5,0,8+k,'turret');
   const n=T.length+4+Math.min(k,8);
   let tries=0;
@@ -102,7 +117,7 @@ function build(k){
     if(T.every(t=>Math.hypot(t.x-x,(t.y-y)*1.3)>.24))add(x,y,0,2+Math.floor(r()*(3+k)));
   }
   bg=null;fx=[];
-  document.getElementById('lv').textContent='Level '+k;
+  document.getElementById('lv').textContent='Level '+k+(boss?' · Boss':'');
   state='play';hideOv();
 }
 
@@ -115,13 +130,18 @@ function link(a,b,o){
 }
 
 function capture(i,o){
-  const t=T[i],prev=t.o;t.o=o;t.c=1;if(o===1)SFX.capMe();else if(prev===1)SFX.capThem();if(sel===i&&o!==1)sel=null;L=L.filter(l=>l.a!==i);
+  const t=T[i],prev=t.o;t.o=o;t.c=o===1?1+2*S.up.recruit:1;t.pop=.35;
+  if(o===1){SFX.capMe();shake=Math.max(shake,5);const p0=P(t);combo=playT-lastCap<1.8?combo+1:1;lastCap=playT;const gain=2+(combo>1?combo:0);S.coins+=gain;coinsEl();
+    fx.push({txt:'+'+gain,x:p0.x,y:p0.y-R()*1.9,t:1,c:'#ffd27a'});if(combo>1)fx.push({txt:'Combo x'+combo+'!',x:p0.x,y:p0.y-R()*2.7,t:1.2,c:'#fff',big:1})}
+  else if(prev===1){SFX.capThem();lostAny=true;shake=Math.max(shake,8)}
+  if(sel===i&&o!==1)sel=null;L=L.filter(l=>l.a!==i);
   const p=P(t);burst(p.x,p.y-R()*.6,COL[o],22,170);burst(p.x,p.y-R()*.6,'#fff',8,120);ring(p.x,p.y,COL[o]);
 }
 
 function update(dt){
+  playT+=dt;
   for(const t of T){
-    if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)];while(t.acc>=iv){t.acc-=iv;if(t.c<65)t.c++}}
+    if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)]*(t.o===1?.9**S.up.prod:1);while(t.acc>=iv){t.acc-=iv;if(t.c<65)t.c++}}
     if(t.o&&t.type==='turret'){
       t.cd-=dt;
       if(t.cd<=0){
@@ -138,7 +158,7 @@ function update(dt){
     if(l.s>=.42){l.s=0;if(s.c>=1){s.c--;U.push({a:l.a,b:l.b,o:s.o,t:0})}}
   }
   const sp=95;
-  for(const u of U){if(u.dead)continue;u.t+=sp*dt/Math.max(1,dist(u.a,u.b))}
+  for(const u of U){if(u.dead)continue;u.t+=sp*(u.o===1?1+.12*S.up.speed:1)*dt/Math.max(1,dist(u.a,u.b))}
   // head-on collisions
   const lanes={};
   for(const u of U)if(!u.dead)(lanes[u.a+'-'+u.b]??=[]).push(u);
@@ -240,12 +260,13 @@ function makeBg(){
       b.fillStyle='#a855f7';b.beginPath();b.moveTo(-4,0);b.lineTo(0,-h);b.lineTo(4,0);b.closePath();b.fill();
       b.fillStyle='#e9d5ff';b.beginPath();b.moveTo(0,0);b.lineTo(0,-h);b.lineTo(4,0);b.closePath();b.globalAlpha=.6;b.fill();b.restore()}
   }
+  const sun=b.createLinearGradient(0,0,W,H);sun.addColorStop(0,'#ffcf8a2e');sun.addColorStop(.5,'#0000');b.fillStyle=sun;b.fillRect(0,0,W,H);
   const v=b.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#0008');b.fillStyle=v;b.fillRect(0,0,W,H);
   bg=c;
 }
 function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=Math.random()*7,s=sp*(.3+Math.random());fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.3,t:.5+Math.random()*.4,c,s:2+Math.random()*3})}}
 function ring(x,y,c){fx.push({ring:1,x,y,t:.5,c})}
-function stepFx(dt){for(const f of fx){f.t-=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}}fx=fx.filter(f=>f.t>0)}
+function stepFx(dt){for(const f of fx){f.t-=dt;if(f.txt)f.y-=34*dt;else if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}}fx=fx.filter(f=>f.t>0)}
 
 function cyl(x,y,w,h,o){
   const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);
@@ -301,7 +322,8 @@ function badge(x,y,txt,o,r){
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+1);
 }
 
-function draw(){
+function draw(){g.save();if(shake>0&&!RM)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);draw2();g.restore()}
+function draw2(){
   if(!bg)makeBg();
   g.drawImage(bg,0,0,W,H);
   const r=R();
@@ -331,7 +353,8 @@ function draw(){
   }
   // troops
   for(const u of U){
-    const p=upos(u),s=r*.2+1.5,bob=Math.abs(Math.sin(time*14+u.t*40))*2;
+    const p=upos(u),s=r*.2+1.5,bob=Math.abs(Math.sin(time*14+u.t*40))*2,q=upos({a:u.a,b:u.b,t:Math.max(0,u.t-.035)});
+    g.fillStyle=COL[u.o]+'55';g.beginPath();g.arc(q.x,q.y,s*.75,0,7);g.fill();
     g.fillStyle='#00000055';g.beginPath();g.ellipse(p.x,p.y+s*.8,s*.9,s*.35,0,0,7);g.fill();
     const gr=g.createRadialGradient(p.x-s*.35,p.y-bob-s*.35,1,p.x,p.y-bob,s);gr.addColorStop(0,LT[u.o]);gr.addColorStop(1,DK[u.o]);
     g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y-bob,s,0,7);g.fill();
@@ -342,12 +365,16 @@ function draw(){
   const order=T.map((t,i)=>i).sort((a,b)=>T[a].y-T[b].y);
   for(const i of order){
     const t=T[i],p=P(t),hot=sel===i||(drag&&(drag.i===i||hit(drag)===i));
-    const m=t.type==='turret'?turret(t,i,p,r,hot):tower(t,i,p,r,hot);
+    const sc=1+Math.max(0,t.pop||0)*.6;g.save();g.translate(p.x,p.y);g.scale(sc,sc);g.translate(-p.x,-p.y);
+    const m=t.type==='turret'?turret(t,i,p,r,hot):tower(t,i,p,r,hot);g.restore();
     badge(p.x,m.top,String(t.c),t.o,r);
     if(t.o){const n=maxL(t),used=outs(i).length;for(let s=0;s<n;s++){g.beginPath();g.arc(p.x+(s-(n-1)/2)*12,m.bot+7,4,0,7);g.fillStyle=s<used?'#fff':'#00000066';g.fill();g.strokeStyle='#ffffffaa';g.lineWidth=1.2;g.stroke()}}
     if(msg&&msg.i===i){g.font='700 13px Fredoka,system-ui';g.lineWidth=4;g.strokeStyle='#000a';g.strokeText('No free lines',p.x,m.bot+24);g.fillStyle='#fff';g.fillText('No free lines',p.x,m.bot+24)}
   }
+  for(let c=0;c<3;c++){const x=((time*(8+c*4)+c*W*.45)%(W+400))-200,y=H*(.2+c*.3),gr=g.createRadialGradient(x,y,10,x,y,170);gr.addColorStop(0,'#0000002a');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,210,120,0,0,7);g.fill()}
+  for(let m=0;m<26;m++){const x=(m*137.5+time*(6+m%5*3))%W,y=(m*89.3+Math.sin(time*.7+m)*20+H)%H,a=.25+.25*Math.sin(time*2+m);g.fillStyle=`rgba(255,230,170,${a})`;g.beginPath();g.arc(x,y,1.3+m%3*.6,0,7);g.fill()}
   for(const f of fx){
+    if(f.txt){g.globalAlpha=Math.min(1,f.t*1.5);g.font=`700 ${f.big?22:18}px Fredoka,system-ui`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#0009';g.strokeText(f.txt,f.x,f.y);g.fillStyle=f.c;g.fillText(f.txt,f.x,f.y);g.globalAlpha=1;continue}
     if(f.ring){const k=1-f.t/.5;g.strokeStyle=f.c;g.globalAlpha=1-k;g.lineWidth=5;g.beginPath();g.arc(f.x,f.y,r*(.6+k*2.2),0,7);g.stroke();g.globalAlpha=1}
     else{g.globalAlpha=Math.min(1,f.t*2);g.fillStyle=f.c;g.fillRect(f.x-f.s/2,f.y-f.s/2,f.s,f.s);g.globalAlpha=1}
   }
@@ -362,28 +389,48 @@ const ov=document.getElementById('ov'),oh=document.getElementById('oh'),op=docum
 function hideOv(){ov.classList.remove('on')}
 function end(win){
   if(state!=='play')return;state=win?'won':'lost';sel=null;win?SFX.win():SFX.lose();
-  oh.textContent=win?'Level '+lvl+' cleared':'Towers lost';
-  op.textContent=win?'Every rival tower is yours.':'Try cutting lines that feed weak towers, and grab grey ones early.';
+  let stars=0,earn;
+  if(win){stars=playT<70&&!lostAny?3:playT<130?2:1;streak++;earn=Math.round((20+lvl*5+stars*10)*(boss?2:1)*(1+Math.min(streak-1,5)*.1));S.stars[lvl]=Math.max(S.stars[lvl]||0,stars)}
+  else{streak=0;earn=5+lvl}
+  S.coins+=earn;save();coinsEl();setTimeout(()=>SFX.coin(),700);
+  oh.textContent=win?(boss?'Boss defeated!':'Level '+lvl+' cleared'):'Towers lost';
+  document.getElementById('st').innerHTML=win?[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.2+i*.25}s">★</i>`).join(''):'';
+  op.textContent=win?`+${earn} coins · ${Math.round(playT)}s${streak>1?' · '+streak+' wins in a row':''}${stars<3?' · Win faster without losing a tower for 3 stars':''}`:`+${earn} coins. Buy upgrades and try again.`;
   go.textContent=win?'Next level':'Try again';
+  document.getElementById('shop').classList.remove('open');shop();
   ov.classList.add('on');go.focus();
 }
+const UPG=[
+  {k:'start',n:'Bigger army',d:'+5 troops in your first tower',max:5,c:40},
+  {k:'prod',n:'Faster barracks',d:'Your towers train 10% faster',max:5,c:70},
+  {k:'speed',n:'Swift boots',d:'Your troops march 12% faster',max:4,c:55},
+  {k:'recruit',n:'Warm welcome',d:'Captured towers start with +2 troops',max:4,c:60},
+];
+const cost=u=>u.c*(S.up[u.k]+1);
+function shop(){
+  document.getElementById('shop').innerHTML=UPG.map((u,i)=>{const n=S.up[u.k],full=n>=u.max,c=cost(u);
+    return `<div class="u"><div><b>${u.n}</b><small>${u.d}</small><span class="pips">${Array.from({length:u.max},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span></div><button data-i="${i}" ${full||S.coins<c?'disabled':''}>${full?'Max':'<span class="coin"></span> '+c}</button></div>`}).join('');
+}
+document.getElementById('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=UPG[+b.dataset.i],c=cost(u);if(S.coins<c||S.up[u.k]>=u.max)return;S.coins-=c;S.up[u.k]++;save();coinsEl();SFX.coin();shop()});
+document.getElementById('up2').addEventListener('click',()=>{au();document.getElementById('shop').classList.toggle('open');shop()});
+function coinsEl(){document.getElementById('co').textContent=S.coins;const w=document.getElementById('cw');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump')}
 go.addEventListener('click',()=>{au();if(state==='won'){lvl++;save()}build(lvl)});
 document.getElementById('rs').addEventListener('click',()=>{au();build(lvl)});
 const mu=document.getElementById('mu');mu.classList.toggle('off',muted);
 mu.addEventListener('click',()=>{muted=!muted;mu.classList.toggle('off',muted);au();try{localStorage.setItem('towerlink-mute',muted?'1':'0')}catch(e){}if(!muted)SFX.select()});
-function save(){try{localStorage.setItem('towerlink-level',lvl)}catch(e){}}
+function save(){S.lvl=lvl;try{localStorage.setItem('towerlink-save',JSON.stringify(S))}catch(e){}}
 
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  time+=dt;stepFx(dt);
+  time+=dt;stepFx(dt);shake=Math.max(0,shake-dt*30);for(const t of T)if(t.pop>0)t.pop-=dt;
   if(W&&state==='play')update(dt);
   if(cut&&cut.fade!==undefined&&(cut.fade-=dt)<=0)cut=null;
   if(W)draw();
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({lvl}));
-const start=d=>{if(d&&d.lvl)lvl=d.lvl;size();build(lvl);requestAnimationFrame(loop)};
+const start=d=>{if(d&&d.lvl)lvl=d.lvl;size();coinsEl();build(lvl);requestAnimationFrame(loop)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

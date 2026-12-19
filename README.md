@@ -12,6 +12,8 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 - From level 3 a second rival joins, and from level 4 a turret in the middle shoots troops in its range — capture it to make it yours.
 - Capture every enemy tower to win. Levels never end and get harder as you go.
 - Tap **♪** to mute or unmute sound.
+- Earn **coins** for captures, combos and wins. Win fast without losing a tower for **3 stars**, keep a **win streak** for bonus coins, and beat a **boss level** every 5th level for double rewards.
+- Spend coins in the **Upgrades** shop: bigger starting army, faster training, faster troops and stronger captured towers.
 
 ## Run it
 
