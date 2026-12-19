@@ -1,3 +1,5 @@
+<img src="icon.png" width="128" alt="Tower Link icon">
+
 # Tower Link
 
 An ad-free tower-conquest strategy game that runs in any browser, phone or desktop. One HTML file, no installs, no ads.
