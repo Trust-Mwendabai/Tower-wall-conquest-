@@ -8,13 +8,14 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 
 ## What's in the game
 
-- **Home screen** with Play, Levels (replay any unlocked level), Upgrades, Stats, How to play and Settings (sound, graphics quality, speed, reset).
-- **Abilities**: Freeze (stops enemy troops), Boost (doubles your troop speed), Shield (protects your towers), each with a cooldown.
-- **2x speed** button.
-- **Stats dashboard**: games, win rate, captures, troops sent and multiplied, streaks, fastest win, time played, recent games chart and stars per level.
-- **Achievements** and a **daily reward** that grows each day up to day 7.
-- **Day, sunset and night** levels, background music, vibration, troops with helmets, a camera swoop at the start of each level and confetti on wins.
-- **Forts** (half damage) and **Barracks** (train twice as fast) from level 7.
+- **40 hand-made levels** in four Zambian regions on a **world map**: Lusaka Plains, Copperbelt Mines, Victoria Falls and Luangwa Valley, then the endless **Frontier**.
+- **Smarter rivals** that route through gates and around walls, gang up on your weakest tower, and use **Boost** (from Victoria Falls) and **Shield** (from Luangwa Valley).
+- **Walls** block paths, but towers at **MAX** can send troops straight through them.
+- **Sniper towers**, **speed pads** and **sliding gates**.
+- A **bonus goal** on most levels: complete it for a gold medal and 25 coins.
+- **Survival mode**: endless waves with a high score.
+- **Home screen** with World map, Upgrades, Stats, How to play, Survival and Settings.
+- **Abilities** (Freeze, Boost, Shield), **2x speed**, **stats dashboard**, **achievements**, **daily reward**, day/sunset/night lighting, music and vibration.
 
 The full rules are on the in-game **How to play** page.
 
@@ -29,7 +30,7 @@ Open `index.html` in a browser. To play it online, turn on GitHub Pages:
 
 ## Editing
 
-Edit the files in `src/` (`game.js` is the game, `template.html` the page), then run `python3 src/build.py` to rebuild `index.html`.
+Edit the files in `src/` (`game.js` is the game, `parts/levels.js` the 40 level maps, `template.html` the page), then run `python3 src/build.py` to rebuild `index.html`.
 
 ## Android app (APK)
 
