@@ -9,7 +9,8 @@ An ad-free tower-conquest strategy game that runs in any browser, phone or deskt
 - **2x speed** button.
 - **Stats dashboard**: games, win rate, captures, troops sent and multiplied, streaks, fastest win, time played, recent games chart and stars per level.
 - **Achievements** and a **daily reward** that grows each day up to day 7.
-- **Day, sunset and night** levels.
+- **Day, sunset and night** levels, background music, vibration, troops with helmets, a camera swoop at the start of each level and confetti on wins.
+- **Forts** (half damage) and **Barracks** (train twice as fast) from level 7.
 
 The full rules are on the in-game **How to play** page.
 
@@ -30,5 +31,7 @@ Edit the files in `src/` (`game.js` is the game, `template.html` the page), then
 
 Every push to `main` builds an APK with GitHub Actions and attaches it to a new release.
 Latest download: https://github.com/Trust-Mwendabai/Tower-wall-conquest-/releases/latest/download/TowerLink.apk
+
+Each build gets a new version number and is signed with the same sideloading key (`android/debug.keystore`), so new APKs install over old ones and keep your progress. That key is public: for the Play Store, sign with a private key kept in GitHub secrets instead.
 
 The Android project lives in `android/` — a full-screen WebView that loads `index.html`.

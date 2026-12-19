@@ -172,6 +172,7 @@ const G={
 for(const k in G)G[k].userData.shared=1;
 
 let level=new THREE.Group();scene.add(level);
+let intro=0;const camT=new THREE.Vector3(0,0,.7),camOff=new THREE.Vector3();
 function clearLevel(){level.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();const m=o.material;if(m&&!SHARED.has(m)){if(m.map&&m.map!==stoneMap&&m.map!==roadTex)m.map.dispose();m.dispose()}});scene.remove(level);level=new THREE.Group();scene.add(level);roads=[]}
 
 const V2=a=>a.map(([x,y])=>new THREE.Vector2(x,y));
@@ -185,6 +186,7 @@ const TG={
   winBand:new THREE.CylinderGeometry(.492,.492,.2,48,1,true),
   finial:new THREE.SphereGeometry(.075,20,14),
   gem:new THREE.OctahedronGeometry(.17,0),
+  mer:new THREE.BoxGeometry(.2,.26,.2),
   door:new THREE.CylinderGeometry(.17,.17,.07,20,1,false,0,Math.PI).rotateX(Math.PI/2),
   doorB:new THREE.BoxGeometry(.34,.24,.07),
   drum:new THREE.LatheGeometry(V2([[.001,0],[.66,0],[.68,.06],[.62,.12],[.6,.45],[.64,.5],[.001,.5]]),48),
@@ -223,7 +225,9 @@ function makeTower(t){
   const d1=A(gp,TG.doorB,M.dark,0,.42,.52);d1.scale.set(.75,.95,1);const d2=A(gp,TG.door,M.dark,0,.54,.52);d2.scale.set(.75,.75,1);
   const top=new THREE.Group();gp.add(top);
   A(top,TG.band,M.gold,0,.02,0).scale.setScalar(1.2);
-  A(top,TG.roof,rm,0,.02,0);
+  if(t.kind==='fort'){body.scale.set(1.15,1,1.15);A(top,TG.plinth2,rm,0,.08,0).scale.set(.95,1.2,.95);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;A(top,TG.mer,rm,Math.cos(a)*.6,.26,Math.sin(a)*.6).rotation.y=-a}A(top,TG.roof,rm,0,.14,0).scale.set(.55,.7,.55)}
+  else if(t.kind==='barr'){A(top,G.dome,rm,0,.02,0).scale.set(1.15,1.1,1.15);const w2=A(top,TG.winBand,wm,0,.2,0);w2.scale.set(1.12,.6,1.12)}
+  else A(top,TG.roof,rm,0,.02,0);
   A(top,TG.finial,M.gold,0,.98,0);
   const gm=std({emissiveIntensity:1.3,roughness:.1,metalness:.2,transparent:true,opacity:.92});
   const gem=A(top,TG.gem,gm,0,1.3,0);gem.scale.y=1.5;gem.castShadow=false;
@@ -288,8 +292,9 @@ function killMesh(m){m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.mate
 /* troops */
 const MAXU=1500;
 const troopB=new THREE.InstancedMesh(G.body3,std({roughness:.55}),MAXU),troopH=new THREE.InstancedMesh(G.head,M.skin,MAXU);
+const troopM=new THREE.InstancedMesh(new THREE.SphereGeometry(.078,12,8,0,Math.PI*2,0,Math.PI/2),std({roughness:.35,metalness:.4}),MAXU);troopM.castShadow=true;troopM.frustumCulled=false;scene.add(troopM);
 troopB.castShadow=troopH.castShadow=true;troopB.frustumCulled=troopH.frustumCulled=false;
-{const c=new THREE.Color(1,1,1);for(let i=0;i<MAXU;i++)troopB.setColorAt(i,c)}
+{const c=new THREE.Color(1,1,1);for(let i=0;i<MAXU;i++){troopB.setColorAt(i,c);troopM.setColorAt(i,c)}}
 scene.add(troopB,troopH);
 const dmy=new THREE.Object3D(),tcol=TC.map(c=>new THREE.Color(c)),ICE=new THREE.Color(0xbff0ff);
 const bubG=new THREE.SphereGeometry(1,32,16),bubM=new THREE.MeshBasicMaterial({color:0x7dffa0,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -308,7 +313,7 @@ function ground(p){ndc.set(p.x/W*2-1,-(p.y/H)*2+1);ray.setFromCamera(ndc,cam);re
 function fit(){
   const r=wrap.getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;
   R3.setSize(W,H,false);const d=devicePixelRatio||1;fxc.width=W*d;fxc.height=H*d;g.setTransform(d,0,0,d,0,0);
-  cam.aspect=W/H;const el=1.0,tg=new THREE.Vector3(0,0,.7);
+  cam.aspect=W/H;const el=1.0,tg=camT;
   const place=D=>{cam.position.set(0,Math.sin(el)*D,Math.cos(el)*D+tg.z);cam.lookAt(tg);cam.updateProjectionMatrix();cam.updateMatrixWorld()};
   const ok=()=>{for(const x of[-BW/2-.5,BW/2+.5])for(const z of[-BD/2-.5,BD/2+.5])for(const y of[0,2.8]){V.set(x,y,z).project(cam);if(Math.abs(V.x)>.97||V.y>.84||V.y<-.95)return false}return true};
   let lo=4,hi=150;for(let k=0;k<32;k++){const m=(lo+hi)/2;place(m);ok()?hi=m:lo=m}
@@ -323,7 +328,7 @@ function toast(t){toastEl.textContent=t;toastEl.classList.add('on');toastT=4.5}
 function build(k){
   clearLevel();
   const r=rng(k*9973+7);T=[];U=[];L=[];shots=[];fx=[];GATES=[];WALLS=[];aiT=0;sel=null;drag=null;cut=null;
-  lc={cap:0,sent:0,mult:0};resetAb();
+  lc={cap:0,sent:0,mult:0};resetAb();intro=1;
   {const TH=[{bg:0x2a211c,sun:0xffdcaa,si:1.45,sp:[-7,18,9],h:.3,e:1.15},{bg:0x3a2216,sun:0xff9a55,si:1.4,sp:[-15,7,4],h:.22,e:1.1},{bg:0x0c1020,sun:0x9fb4ff,si:.6,sp:[-6,16,6],h:.14,e:1.3}],th=TH[k%4===0?2:k%4===3?1:0];
    scene.background.set(th.bg);scene.fog.color.set(th.bg);sun.color.set(th.sun);sun.intensity=th.si;sun.position.set(...th.sp);hemi.intensity=th.h;R3.toneMappingExposure=th.e}
   boss=k%5===0;playT=0;lostAny=false;combo=0;lastCap=-9;curves=k>=3;
@@ -337,6 +342,7 @@ function build(k){
   const n=T.length+4+Math.min(k,7);let tries=0;
   const far=(x,y,m)=>T.every(t=>Math.hypot((t.x-x)*BW,(t.y-y)*BD)>m);
   while(T.length<n&&tries++<4000){const x=.06+r()*.88,y=.12+r()*.76;if(far(x,y,2.4))add(x,y,0,1+Math.floor(r()*(k===1?3:2+k*.8)))}
+  if(k>=7)T.forEach(t=>{if(t.o===0&&t.type==='tower'&&r()<.3)t.kind=r()<.5?'fort':'barr'});if(boss)T[1].kind='fort';
   const pts=T.map(W3);
   const clearOf=(p1,p2,m)=>pts.every(p=>psd(p,p1,p2)>m)&&GATES.concat(WALLS).every(o=>psd(o.p1,p1,p2)>m*.8&&psd(o.p2,p1,p2)>m*.8&&psd(p1,o.p1,o.p2)>m*.8);
   if(k===2){
@@ -353,7 +359,7 @@ function build(k){
       if(Math.abs(p1.x)<BW/2-.3&&Math.abs(p2.x)<BW/2-.3&&clearOf(p1,p2,1.2))WALLS.push({p1,p2})}}
   T.forEach(makeTower);GATES.forEach(makeGate);WALLS.forEach(makeWall);
   $('lv').textContent='Level '+k+(boss?' · Boss':'');
-  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block straight paths, so curve around them',6:'Capture the turret: it shoots enemy troops that pass by'};
+  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block straight paths, so curve around them',6:'Capture the turret: it shoots enemy troops that pass by',7:'New towers: Forts take half damage, Barracks train twice as fast'};
   tip=tips[k]||(boss?'Boss level! Double coins if you win':'');
   S.max=Math.max(S.max||1,k);
   state='play';$('ov').classList.remove('on');
@@ -372,9 +378,9 @@ function link(a,b,o,pts){
 
 function capture(i,o){
   const t=T[i],prev=t.o;t.o=o;t.c=o===1?1+2*S.up.recruit:1;t.pop=.35;
-  if(o===1){SFX.capMe();S.st.cap++;lc.cap++;shake=Math.max(shake,5);const p0=PH(t);combo=playT-lastCap<1.8?combo+1:1;lastCap=playT;const gain=2+(combo>1?combo:0);addCoins(gain);coinsEl();
+  if(o===1){SFX.capMe();vib(25);S.st.cap++;lc.cap++;shake=Math.max(shake,5);const p0=PH(t);combo=playT-lastCap<1.8?combo+1:1;lastCap=playT;const gain=2+(combo>1?combo:0);addCoins(gain);coinsEl();
     fx.push({txt:'+'+gain,x:p0.x,y:p0.y-R()*1.4,t:1,c:'#ffd27a'});if(combo>1)fx.push({txt:'Combo x'+combo+'!',x:p0.x,y:p0.y-R()*2.3,t:1.2,c:'#fff',big:1})}
-  else if(prev===1){SFX.capThem();S.st.lost++;lostAny=true;shake=Math.max(shake,8)}
+  else if(prev===1){SFX.capThem();vib([60,40,60]);S.st.lost++;lostAny=true;shake=Math.max(shake,8)}
   if(sel===i&&o!==1)sel=null;
   L=L.filter(l=>l.a!==i);
   const p=PH(t);burst(p.x,p.y,COL[o],22,170);burst(p.x,p.y,'#fff',8,120);ring(p.x,p.y,COL[o]);
@@ -384,7 +390,7 @@ function capture(i,o){
 function update(dt){
   playT+=dt;S.st.time+=dt;tickAb(dt);
   for(const t of T){
-    if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)]*(t.o===1?.9**S.up.prod:1);while(t.acc>=iv){t.acc-=iv;if(t.c<MAXC)t.c++}}
+    if(t.o&&t.type==='tower'){t.acc+=dt;const iv=[1,.72,.5][lv(t)]*(t.o===1?.9**S.up.prod:1)*(t.kind==='barr'?.55:t.kind==='fort'?1.2:1);while(t.acc>=iv){t.acc-=iv;if(t.c<MAXC)t.c++}}
   }
   T.forEach((t,i)=>{let o=outs(i);while(o.length>maxL(t)){const x=o.shift();L=L.filter(l=>l!==x)}});
   for(const l of L){const s=T[l.a];l.s+=dt;if(l.s>=SEND[lv(s)]){l.s=0;if(s.o===1){S.st.sent++;lc.sent++}U.push({a:l.a,b:l.b,o:s.o,p:l.path,d:0,ci:0})}}
@@ -406,7 +412,7 @@ function update(dt){
   for(const u of U){if(u.dead||u.d<u.p.len)continue;u.dead=1;const t=T[u.b];
     if(t.o===u.o){const o=outs(u.b);if(o.length){const l=o[(t.rr=(t.rr||0)+1)%o.length];fwd.push({a:l.a,b:l.b,o:u.o,p:l.path,d:0,ci:0})}else if(t.c<MAXC)t.c++}
     else if(t.o===1&&ab.shield.t>0){if(Math.random()<.4){const p=PH(t);burst(p.x,p.y,'#9dffb0',2,60)}}
-    else{if(u.o===1||t.o===1)SFX.hit();if(Math.random()<.5){const p=PH(t);burst(p.x,p.y,COL[u.o],2,80)}t.c--;if(t.c<0)capture(u.b,u.o)}}
+    else{if(u.o===1||t.o===1)SFX.hit();if(Math.random()<.5){const p=PH(t);burst(p.x,p.y,COL[u.o],2,80)}if(!(t.kind==='fort'&&(t.hf=!t.hf))){t.c--;if(t.c<0)capture(u.b,u.o)}}}
   U=U.filter(u=>!u.dead).concat(fwd);
   if(U.length>MAXU)U.length=MAXU;
   for(const s of shots)s.t-=dt;shots=shots.filter(s=>s.t>0);
@@ -431,7 +437,7 @@ function ai(o){
       let sc=wd(i,j)/2;
       for(const gt of GATES)if(segX(A0,B0,gt.p1,gt.p2)!==null)sc-=1.5*gt.f;
       if(t.o===o){const th=U.filter(u=>u.b===j&&u.o!==o).length;if(th<t.c+2)continue;sc-=5}
-      else{if(t.c>s.c+3)continue;sc+=t.c*.5;if(t.o===0)sc-=1;if(t.type==='turret')sc-=1.5}
+      else{const ec=t.kind==='fort'?t.c*2:t.c;if(ec>s.c+3)continue;sc+=ec*.5;if(t.o===0)sc-=1;if(t.type==='turret')sc-=1.5}
       if(sc<bs){bs=sc;best=j}
     }
     if(best>=0)link(i,best,o);
@@ -489,6 +495,9 @@ function badge(x,y,txt,o,r){
   g.fillStyle=DK[o];rr(x-tw/2,y-h/2,tw,h,h/2);g.fill();g.strokeStyle=LT[o]+'aa';g.lineWidth=1.5;g.stroke();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+1);
 }
+function kindIcon(x,y,k,r){const s=r*.34;g.fillStyle=k==='fort'?'#6b4f2a':'#14532d';g.beginPath();g.arc(x,y,s+3,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.beginPath();
+  if(k==='fort'){g.moveTo(x,y-s*.8);g.lineTo(x+s*.7,y-s*.5);g.lineTo(x+s*.6,y+s*.2);g.lineTo(x,y+s*.85);g.lineTo(x-s*.6,y+s*.2);g.lineTo(x-s*.7,y-s*.5)}
+  else{g.moveTo(x+s*.15,y-s*.85);g.lineTo(x-s*.5,y+s*.1);g.lineTo(x,y+s*.1);g.lineTo(x-s*.15,y+s*.85);g.lineTo(x+s*.5,y-s*.1);g.lineTo(x,y-s*.1)}g.closePath();g.fill()}
 function polyline(pts,close){g.beginPath();pts.forEach((q,n)=>n?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.stroke()}
 
 /* ---------------- render ---------------- */
@@ -501,9 +510,9 @@ function sync(dt){
   for(let i=0;i<n;i++){const u=U[i];if(u.x===undefined){const q=at(u.p,u.d);u.x=q.x;u.z=q.z;u.ang=q.ang}
     const bob=RM?0:Math.abs(Math.sin(time*14+u.d*9))*.045,vis=u.d>.55&&u.d<u.p.len-.5?1:.001;
     dmy.position.set(u.x,.25+bob,u.z);dmy.rotation.set(0,-u.ang,0);dmy.scale.setScalar(vis*1.7);dmy.updateMatrix();troopB.setMatrixAt(i,dmy.matrix);troopB.setColorAt(i,ab.freeze.t>0&&u.o!==1?ICE:tcol[u.o]);
-    dmy.position.y=.56+bob;dmy.updateMatrix();troopH.setMatrixAt(i,dmy.matrix)}
-  troopB.count=troopH.count=n;troopB.instanceMatrix.needsUpdate=troopH.instanceMatrix.needsUpdate=true;if(troopB.instanceColor)troopB.instanceColor.needsUpdate=true;
-  cam.position.copy(camBase);if(shake>0&&!RM){cam.position.x+=(Math.random()-.5)*shake*.03;cam.position.y+=(Math.random()-.5)*shake*.03}
+    dmy.position.y=.56+bob;dmy.updateMatrix();troopH.setMatrixAt(i,dmy.matrix);dmy.position.y=.585+bob;dmy.updateMatrix();troopM.setMatrixAt(i,dmy.matrix);troopM.setColorAt(i,tcol[u.o])}
+  troopB.count=troopH.count=troopM.count=n;troopB.instanceMatrix.needsUpdate=troopH.instanceMatrix.needsUpdate=troopM.instanceMatrix.needsUpdate=true;if(troopM.instanceColor)troopM.instanceColor.needsUpdate=true;if(troopB.instanceColor)troopB.instanceColor.needsUpdate=true;
+  const ie=RM?0:Math.max(0,intro)**2;intro-=dt/1.3;cam.position.copy(camBase).add(camOff.set(0,7*ie,-3.5*ie));cam.lookAt(camT);if(shake>0&&!RM){cam.position.x+=(Math.random()-.5)*shake*.03;cam.position.y+=(Math.random()-.5)*shake*.03}
 }
 function draw2d(){
   g.clearRect(0,0,W,H);const r=R();
@@ -528,7 +537,7 @@ function draw2d(){
     if(ok){const q=PG(T[j]);g.beginPath();g.ellipse(q.x,q.y,r*1.3+Math.sin(time*8)*3,r*.6,0,0,7);g.strokeStyle=T[j].o===1?'#8fb7ff':'#ff8a8a';g.lineWidth=3;g.stroke()}
   }
   for(const s of shots){const a=s.t/.15;g.strokeStyle=`rgba(255,240,200,${a})`;g.lineWidth=4;polyline([{x:s.x1,y:s.y1},{x:s.x2,y:s.y2}]);g.fillStyle=`rgba(255,200,80,${a})`;g.beginPath();g.arc(s.x2,s.y2,7*a+2,0,7);g.fill()}
-  T.forEach((t,i)=>{const p=PT(t);badge(p.x,p.y,t.c>=MAXC?'MAX':String(t.c),t.o,r);
+  T.forEach((t,i)=>{const p=PT(t);badge(p.x,p.y,t.c>=MAXC?'MAX':String(t.c),t.o,r);if(t.kind)kindIcon(p.x-r*.95,p.y,t.kind,r);
     if(t.o){const n=maxL(t),used=outs(i).length;for(let s=0;s<n;s++){g.beginPath();g.arc(p.x+(s-(n-1)/2)*12,p.y+r*.62,4,0,7);g.fillStyle=s<used?'#fff':'#00000088';g.fill();g.strokeStyle='#ffffffaa';g.lineWidth=1.2;g.stroke()}}
     if(msg&&msg.i===i){const q=PG(t);label(msg.txt,q.x,q.y+r*1.1,14,'#fff')}});
   for(const f of fx){
@@ -550,6 +559,7 @@ function end(win){
   const st=S.st;st.games++;win?st.wins++:st.losses++;st.bestStreak=Math.max(st.bestStreak,streak);
   if(win){if(!st.fastest||playT<st.fastest)st.fastest=Math.round(playT);if(boss)st.boss++}
   st.hist.push({l:lvl,w:win?1:0,t:Math.round(playT),s:stars});if(st.hist.length>20)st.hist.shift();
+  if(win&&!RM)for(let i=0;i<150;i++)fx.push({x:W*(.2+Math.random()*.6),y:-10,vx:(Math.random()-.5)*260,vy:Math.random()*120,t:1.8+Math.random(),c:['#ffd27a','#4a8cff','#ff6b6b','#7dffa0','#ffffff','#c084fc'][i%6],s:5+Math.random()*4});
   addCoins(earn);for(const a of ACH)if(a.v()>=a.g&&!S.ach[a.id]&&!S.seen[a.id]){S.seen[a.id]=1;setTimeout(()=>toast('Achievement unlocked: '+a.n+'. Claim it in Stats'),900)}
   save();dotUI();coinsEl();setTimeout(()=>SFX.coin(),700);
   oh.textContent=win?(boss?'Boss defeated!':'Level '+lvl+' cleared'):'Towers lost';
@@ -656,6 +666,7 @@ const HELP=[
  ['#64748b','◎','Turret','From level 6, a turret shoots enemy troops in its ring. Capture it to make it fire for you.'],
  ['#0891b2','❄','Abilities','Freeze stops enemy troops, Boost doubles your troop speed, Shield protects your towers. Each recharges after use.'],
  ['#ca8a04','★','Coins and stars','Earn coins for captures, combos and wins. Win fast without losing a tower for 3 stars. Bosses every 5th level pay double.'],
+ ['#6b4f2a','◆','Forts and Barracks','From level 7, Forts (shield badge) take only half damage, and Barracks (bolt badge) train troops twice as fast.'],
  ['#1e40af','▮','Strength bar','The bar at the top shows each colour\'s share of all troops on the map.'],
 ];
 function page(k){au();const b=$('pgb');let t='';
@@ -665,6 +676,8 @@ function page(k){au();const b=$('pgb');let t='';
   if(k==='upgrades'){t='Upgrades';b.innerHTML=`<p class="pcoins"><span class="coin"></span> ${n0(S.coins)} coins</p><div class="shopbox"></div>`;shop()}
   if(k==='settings'){t='Settings';b.innerHTML=`<div class="set">
     <div><span><b>Sound</b><small>Effects and music cues</small></span><button data-s="sound" class="${muted?'':'on'}">${muted?'Off':'On'}</button></div>
+    <div><span><b>Music</b><small>Background music</small></span><button data-s="music" class="${S.music===false?'':'on'}">${S.music===false?'Off':'On'}</button></div>
+    <div><span><b>Vibration</b><small>Buzz when towers change hands</small></span><button data-s="vib" class="${S.vib===false?'':'on'}">${S.vib===false?'Off':'On'}</button></div>
     <div><span><b>Graphics</b><small>Use Low if the game feels slow</small></span><button data-s="gfx" class="${S.gfx==='low'?'':'on'}">${S.gfx==='low'?'Low':'High'}</button></div>
     <div><span><b>Game speed</b><small>Speed up battles</small></span><button data-s="spd" class="${spd>1?'on':''}">${spd}x</button></div>
     <div><span><b>Reset progress</b><small>Start again from level 1. Removes coins, upgrades and stats</small></span><button data-s="reset" class="danger">Reset</button></div></div>`}
@@ -676,6 +689,8 @@ $('pgb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.l){lvl=+b.dataset.l;save();$('pg').classList.remove('on');$('menu').classList.remove('on');build(lvl);showTip();return}
   const k=b.dataset.s;if(!k)return;
   if(k==='sound'){muted=!muted;$('mu').classList.toggle('off',muted);try{localStorage.setItem('towerlink-mute',muted?'1':'0')}catch(e){}}
+  if(k==='music'){S.music=S.music===false;save()}
+  if(k==='vib'){S.vib=S.vib===false;save();vib(30)}
   if(k==='gfx'){S.gfx=S.gfx==='low'?'high':'low';save();applyGfx();fit()}
   if(k==='spd'){spd=spd===1?2:1;$('spd').textContent=spd+'x'}
   if(k==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again';return}
@@ -683,6 +698,30 @@ $('pgb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     lvl=1;streak=0;save();coinsEl();build(1);menuFrom='fresh';$('pg').classList.remove('on');showMenu(true);return}
   SFX.select();page('settings')});
 function applyGfx(){const low=S.gfx==='low';R3.setPixelRatio(low?1:Math.min(1.75,devicePixelRatio||1));sun.castShadow=!low}
+
+
+/* ---------------- music, haptics, phone ---------------- */
+function vib(p){if(S.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const mus={next:0,step:0,out:null,nb:null};
+const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],mf=m=>440*2**((m-69)/12);
+function note(f,d,type,v,at,lp){const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(0,at);gn.gain.linearRampToValueAtTime(v,at+Math.min(.08,d*.3));gn.gain.exponentialRampToValueAtTime(.0005,at+d);
+  if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl).connect(gn)}else o.connect(gn);gn.connect(mus.out);o.start(at);o.stop(at+d+.05)}
+function hat(at){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain();n.buffer=mus.nb;f.type='highpass';f.frequency.value=7000;gn.gain.setValueAtTime(.025,at);gn.gain.exponentialRampToValueAtTime(.0005,at+.05);n.connect(f).connect(gn).connect(mus.out);n.start(at);n.stop(at+.06)}
+function musTick(){
+  if(!ac||muted||S.music===false||document.hidden)return;
+  if(!mus.out){mus.out=ac.createGain();mus.out.gain.value=.7;mus.out.connect(ac.destination);mus.nb=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=mus.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const e=60/100/2,fast=state==='play';
+  if(mus.next<ac.currentTime)mus.next=ac.currentTime+.05;
+  while(mus.next<ac.currentTime+.35){const st=mus.step%8,ch=CH[Math.floor(mus.step/8)%4],at=mus.next;
+    if(st===0)ch.forEach(m=>note(mf(m),e*8,'triangle',.018,at,1400));
+    if(st%4===0)note(mf(ch[0]-24),e*3.5,'sine',.06,at);
+    if(fast&&st%2===1)hat(at);
+    if(st===3||st===6)note(mf(ch[(mus.step>>3)%3]+12),e*1.6,'sine',.016,at);
+    mus.next+=e;mus.step++}
+}
+setInterval(musTick,100);
+window.tlBack=()=>{if($('pg').classList.contains('on')){$('pgx').click();return true}if($('dash').classList.contains('on')){closeDash();return true}if(state!=='menu'){showMenu();return true}return false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')showMenu();if(ac)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------------- loop ---------------- */
 let last=performance.now();

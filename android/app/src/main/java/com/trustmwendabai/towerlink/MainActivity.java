@@ -25,6 +25,11 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.tlBack?tlBack():false", v -> { if (!"true".equals(v)) finish(); });
+    }
+
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 }
