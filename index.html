@@ -384,8 +384,8 @@ function makeTower(t){
     A(gp,G.dome,pm2,0,.8,0);A(gp,TG.finial,M.gold,0,1.3,0);
     const bar=new THREE.Group();bar.position.y=1.02;gp.add(bar);A(bar,G.barrel,M.metal);A(bar,TG.band,M.gold,.9,0,0).scale.set(.2,.2,.2);
     const ringM=new THREE.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false}),discM=new THREE.MeshBasicMaterial({transparent:true,opacity:.08,depthWrite:false});
-    const ring=new THREE.Mesh(new THREE.RingGeometry(RANGE/1.22-.06,RANGE/1.22,72).rotateX(-Math.PI/2),ringM);ring.position.y=.03;gp.add(ring);
-    const disc=new THREE.Mesh(new THREE.CircleGeometry(RANGE/1.22,72).rotateX(-Math.PI/2),discM);disc.position.y=.02;gp.add(disc);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(RANGE/1.02-.06,RANGE/1.02,72).rotateX(-Math.PI/2),ringM);ring.position.y=.03;gp.add(ring);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(RANGE/1.02,72).rotateX(-Math.PI/2),discM);disc.position.y=.02;gp.add(disc);
     t.v={gp,paint:[pm,pm2],glow:[glowM,ringM,discM],bar,o:-1,h:0};return;
   }
   const pm=paint(),rm=paint();
@@ -397,7 +397,7 @@ function makeTower(t){
   const d1=A(gp,TG.doorB,M.dark,0,.42,.52);d1.scale.set(.75,.95,1);const d2=A(gp,TG.door,M.dark,0,.54,.52);d2.scale.set(.75,.75,1);
   const top=new THREE.Group();gp.add(top);
   A(top,TG.band,M.gold,0,.02,0).scale.setScalar(1.2);
-  let sbar=null,sring=null;if(t.kind==='snip'){sbar=new THREE.Group();sbar.position.y=.62;top.add(sbar);A(sbar,G.barrel,M.metal).scale.set(.9,.6,.6);sring=new THREE.MeshBasicMaterial({transparent:true,opacity:.35,depthWrite:false});const rg=new THREE.Mesh(new THREE.RingGeometry(SNIPR/1.22-.06,SNIPR/1.22,72).rotateX(-Math.PI/2),sring);rg.position.y=.03;gp.add(rg)}
+  let sbar=null,sring=null;if(t.kind==='snip'){sbar=new THREE.Group();sbar.position.y=.62;top.add(sbar);A(sbar,G.barrel,M.metal).scale.set(.9,.6,.6);sring=new THREE.MeshBasicMaterial({transparent:true,opacity:.35,depthWrite:false});const rg=new THREE.Mesh(new THREE.RingGeometry(SNIPR/1.02-.06,SNIPR/1.02,72).rotateX(-Math.PI/2),sring);rg.position.y=.03;gp.add(rg)}
   if(t.kind==='fort'){body.scale.set(1.15,1,1.15);A(top,TG.plinth2,rm,0,.08,0).scale.set(.95,1.2,.95);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;A(top,TG.mer,rm,Math.cos(a)*.6,.26,Math.sin(a)*.6).rotation.y=-a}A(top,TG.roof,rm,0,.14,0).scale.set(.55,.7,.55)}
   else if(t.kind==='arm'){A(top,new THREE.ConeGeometry(.62,.75,4),rm,0,.4,0).rotation.y=Math.PI/4;const sh=A(gp,new THREE.BoxGeometry(.34,.42,.06),M.gold,0,0,.56);sh.userData.arm=1;t.armShield=sh}
   else if(t.kind==='gar'){body.scale.set(1.3,1,1.3);A(top,new THREE.BoxGeometry(1.2,.12,1.2),rm,0,.06,0);A(top,new THREE.CylinderGeometry(.16,.2,.18,16),M.metal,0,.2,0);A(top,new THREE.CylinderGeometry(.04,.05,.6,10).rotateZ(Math.PI/2),M.metal,.3,.25,0);A(gp,new THREE.BoxGeometry(.6,.5,.08),M.metal,0,.55,.67)}
@@ -416,7 +416,7 @@ function syncTower(t){
     if(v.gm){v.gm.color.copy(gl);v.gm.emissive.copy(new THREE.Color(t.o?TC[t.o]:0x9aa3b0));v.gem.visible=true}}
   if(t.type==='turret'){if(t.ang!==undefined){let d=-t.ang-v.bar.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));v.bar.rotation.y+=d*.3}}
   else{
-    const k=lv(t),h=(t.kind==='gar'?.55:1)*[.95,1.3,1.68][k];v.h+=(h-v.h)*.12;
+    const k=lv(t),h=(t.kind==='gar'?.55:1)*[.8,1.02,1.25][k];v.h+=(h-v.h)*.12;
     v.body.scale.y=v.h;v.top.position.y=.3+v.h;
     if(t.armShield)t.armShield.position.y=.3+v.h*.45;
     v.b1.position.y=.3+v.h*.3;v.b2.position.y=.3+v.h*.8;v.b2.visible=k>=1;v.wb.position.y=.3+v.h*.57;
@@ -424,7 +424,7 @@ function syncTower(t){
     if(!RM){v.gem.rotation.y=time*1.6+v.seed;v.gem.position.y=1.3+Math.sin(time*2.4+v.seed)*.06}
   }
   if(!v.bub){v.bub=new THREE.Mesh(bubG,bubM);v.bub.position.y=1;v.bub.scale.set(1.05,1.5,1.05);v.gp.add(v.bub)}v.bub.visible=(t.o===1&&ab.shield.t>0)||(t.o>1&&!!eab[t.o]&&eab[t.o].shield.t>0);
-  v.gp.scale.setScalar(1.22*(1+Math.max(0,t.pop||0)*.55));
+  v.gp.scale.setScalar(1.02*(1+Math.max(0,t.pop||0)*.55));
 }
 function makeGate(gt){
   const gp=new THREE.Group(),dx=gt.p2.x-gt.p1.x,dz=gt.p2.z-gt.p1.z,len=Math.hypot(dx,dz);
@@ -494,7 +494,7 @@ const V=new THREE.Vector3();
 const proj=(x,y,z)=>{V.set(x,y,z).project(cam);return{x:(V.x+1)/2*W,y:(1-V.y)/2*H}};
 const PG=t=>{const w=W3(t);return proj(w.x,0,w.z)};
 const PH=t=>{const w=W3(t);return proj(w.x,.75,w.z)};
-const topY=t=>1.22*(t.type==='turret'?1.75:.3+(t.v?t.v.h:1)+1.72);
+const topY=t=>1.02*(t.type==='turret'?1.75:.3+(t.v?t.v.h:1)+1.72);
 const PT=t=>{const w=W3(t);return proj(w.x,topY(t),w.z)};
 let RS=30;const R=()=>RS;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ndc=new THREE.Vector2(),hv=new THREE.Vector3();
@@ -604,9 +604,9 @@ function genRandom(k,r,add){
   add(.5,.05,2,Math.round((k<=2?3:2+k*1.4)*bm));
   if(k>=4&&mode!=='surv')add(r()<.5?.06:.94,.33,3,Math.round((1+k*1.3)*bm));
   if(k>=6)add(.5,.5,0,8+k,'turret');
-  const n=T.length+4+Math.min(k,7);let tries=0;
+  const n=T.length+3+Math.min(k,5);let tries=0;
   const far=(x,y,m)=>T.every(t=>Math.hypot((t.x-x)*BW,(t.y-y)*BD)>m);
-  while(T.length<n&&tries++<4000){const x=.06+r()*.88,y=.12+r()*.76;if(far(x,y,2.4))add(x,y,0,1+Math.floor(r()*(k===1?3:2+k*.8)))}
+  while(T.length<n&&tries++<4000){const x=.06+r()*.88,y=.12+r()*.76;if(far(x,y,3.1))add(x,y,0,1+Math.floor(r()*(k===1?3:2+k*.8)))}
   if(k>=7)T.forEach(t=>{if(t.o===0&&t.type==='tower'&&r()<.3)t.kind=r()<.5?'fort':'barr'});if(boss)T[1].kind='fort';
   const pts=T.map(W3);
   const clearOf=(p1,p2,m)=>pts.every(p=>psd(p,p1,p2)>m)&&GATES.concat(WALLS).every(o=>psd(o.p1,p1,p2)>m*.8&&psd(o.p2,p1,p2)>m*.8&&psd(p1,o.p1,o.p2)>m*.8);
@@ -654,7 +654,7 @@ function build(k){
   T.forEach(makeTower);GATES.forEach(makeGate);WALLS.forEach(makeWall);PADS.forEach(makePad);
   goal=goalFor(k);
   $('lv').textContent=surv?'Survival':'Level '+k+(boss?' · Boss':'');
-  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block paths, so curve around them. Towers at MAX can break through walls',6:'Capture the turret: it shoots enemy troops that pass by',7:'New towers: Forts take half damage, Barracks send troops faster',11:'Copperbelt Mines: rivals now gang up on your weakest tower',9:'Armories send armoured knights: 3x stronger than soldiers',14:'Garages build machine-gun trucks that shoot enemy troops',12:'Snipers shoot enemy troops from long range. Capture one!',21:'Victoria Falls: cross the river through the gates. Rivals can Boost',22:'Speed pads make troops march faster',31:'Luangwa Valley: rivals can raise Shields',33:'Some gates slide back and forth. Time your paths!',41:'Frontier: endless random battles'};
+  const tips={1:'Drag from your blue tower to a grey one to capture it',2:'Send troops through the x2 gate to double them',3:'New: draw a curved path with your finger to steer troops through gates',4:'A second rival has joined the fight',5:'Boss level! Walls block troops, so draw your path around them or through a gate',6:'Capture the turret: it shoots enemy troops that pass by',7:'New towers: Forts take half damage, Barracks send troops faster',11:'Copperbelt Mines: rivals now gang up on your weakest tower',9:'Armories send armoured knights: 3x stronger than soldiers',14:'Garages build machine-gun trucks that shoot enemy troops',12:'Snipers shoot enemy troops from long range. Capture one!',21:'Victoria Falls: cross the river through the gates. Rivals can Boost',22:'Speed pads make troops march faster',31:'Luangwa Valley: rivals can raise Shields',33:'Some gates slide back and forth. Time your paths!',41:'Frontier: endless random battles'};
   tip=surv?'Survival: hold out against endless waves!':(tips[k]||(boss?'Boss level! Double coins if you win':''));if(goal&&!surv)tip=(tip?tip+'. ':'')+'Bonus goal: '+goal.txt;
   if(!surv)S.max=Math.max(S.max||1,k);
   state='play';$('ov').classList.remove('on');
@@ -663,7 +663,7 @@ function build(k){
 function link(a,b,o,pts){
   const s=T[a];if(s.o!==o||a===b)return false;
   pts=pts||[W3(T[a]),W3(T[b])];
-  if(blocked(pts)&&s.c<MAXC){if(o===1){msg={i:a,t:1.5,txt:'Wall! Reach MAX to break through'};SFX.deny()}return false}
+  if(blocked(pts)){if(o===1){msg={i:a,t:1.5,txt:'Wall! Go around it or through a gate'};SFX.deny()}return false}
   const ex=L.find(l=>l.a===a&&l.b===b);
   if(ex){if(o===1&&pts.length>2){ex.path=mkPath(pts);SFX.link();return true}return false}
   L=L.filter(l=>!(l.a===b&&l.b===a&&T[b].o===o));
@@ -727,7 +727,7 @@ function update(dt){
 }
 
 function aiRoute(s,i,j,smart){
-  const A0=W3(s),B0=W3(T[j]),opts=[],brk=s.c>=MAXC,ok=p=>brk||!blocked(p),dl=wd(i,j);
+  const A0=W3(s),B0=W3(T[j]),opts=[],ok=p=>!blocked(p),dl=wd(i,j);
   if(ok([A0,B0])){let b=0;for(const gt of GATES)if(segX(A0,B0,gt.p1,gt.p2)!==null)b+=1.5*gt.f;opts.push({pts:null,b,len:dl})}
   if(smart){
     for(const gt of GATES){const C={x:(gt.p1.x+gt.p2.x)/2,z:(gt.p1.z+gt.p2.z)/2},p=[A0,C,B0],len=Math.hypot(C.x-A0.x,C.z-A0.z)+Math.hypot(B0.x-C.x,B0.z-C.z);if(len<dl*1.7+1&&ok(p))opts.push({pts:p,b:1.6*gt.f,len})}
@@ -865,7 +865,7 @@ function draw2d(){
     let pts=[a];
     if(curves&&drag.trail.length>1){for(const q of drag.trail)pts.push(proj(q.x,.05,q.z))}
     pts.push(ok?PH(T[j]):{x:drag.x,y:drag.y});
-    const wpts=ok?(dragPath(drag.i,j,drag.trail)||[W3(T[drag.i]),W3(T[j])]):null,bad=wpts&&blocked(wpts)&&T[drag.i].c<MAXC;
+    const wpts=ok?(dragPath(drag.i,j,drag.trail)||[W3(T[drag.i]),W3(T[j])]):null,bad=wpts&&blocked(wpts);
     g.setLineDash([12,9]);g.lineDashOffset=-time*60;g.strokeStyle=bad?'#ff6b6b':'#fff';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';polyline(pts);g.setLineDash([]);
     const b=pts[pts.length-1];g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,6,0,7);g.fill();
     if(ok){const q=PG(T[j]);g.beginPath();g.ellipse(q.x,q.y,r*1.3+Math.sin(time*8)*3,r*.6,0,0,7);g.strokeStyle=T[j].o===1?'#8fb7ff':'#ff8a8a';g.lineWidth=3;g.stroke()}
@@ -1041,7 +1041,7 @@ const HELP=[
  ['#0ea5e9','⇢','Pass-through','Troops that reach your own tower are passed on along its paths, on top of what it sends.'],
  ['#06b6d4','×2','Gates','Troops that march through an x2 or x3 gate are multiplied. Gates appear from level 2.'],
  ['#f59e0b','∿','Curved paths','From level 3, draw your path with your finger to steer through gates and around walls. Redraw a path to reshape it.'],
- ['#78716c','▬','Walls','From level 5, walls block paths. Curve around them, or wait until a tower reaches MAX (50): MAX towers can send troops straight through walls.'],
+ ['#78716c','▬','Walls','From level 5, walls block troops completely. Draw your path around them, or through a gate in the wall.'],
  ['#7f1d1d','⌖','Snipers','From level 12, sniper towers shoot enemy troops from long range. Capture them to protect your paths.'],
  ['#16a34a','»','Speed pads and sliding gates','Speed pads make troops march faster. Some gates slide back and forth, so time your paths.'],
  ['#f59e0b','✓','Bonus goals','Most levels have a bonus goal. Complete it for a gold medal and 25 extra coins.'],
